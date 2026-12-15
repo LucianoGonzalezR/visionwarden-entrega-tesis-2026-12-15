@@ -1,0 +1,18 @@
+/* A clear distinction between live video and automatic fall detection. */
+.overview-grid .ai-status-banner{grid-column:1/-1;display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid;border-left-width:4px;border-radius:9px;min-height:78px;background:#183c3d;border-color:#3b9389;color:#86e9d9}
+.ai-status-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:10px;background:#35d0bd18}
+.ai-status-banner strong{font:800 21px Manrope,Inter,sans-serif;letter-spacing:.4px;line-height:1.2;display:block}
+.ai-status-banner p{font-size:11px;line-height:1.5;margin:5px 0 0;color:#b6ddd7}
+.overview-grid .ai-status-banner.ai-off,.overview-grid .ai-status-banner.ai-transition{background:#352f23;border-color:#9b7d42;color:#f1ce89}.ai-off .ai-status-icon,.ai-transition .ai-status-icon{background:#e8b45818}.ai-off p,.ai-transition p{color:#dccba9}
+.overview-grid .ai-status-banner.ai-error{background:#3a2532;border-color:#a95f73;color:#ffabb8}.ai-error .ai-status-icon{background:#ff8d9f18}.ai-error p{color:#e4b5c2}
+.overview-grid .ai-status-banner.ai-unknown{background:#233247;border-color:#61758d;color:#cfdbeb}.ai-unknown .ai-status-icon{background:#abc6ee12}.ai-unknown p{color:#b6c5d8}
+.system-meta .ai-header-state{padding:6px 11px;border:1px solid #3b9389;background:#183c3d;color:#86e9d9;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.3px}
+.system-meta .ai-header-state.ai-off,.system-meta .ai-header-state.ai-transition{border-color:#8a713c;background:#352f23;color:#f1ce89}.system-meta .ai-header-state.ai-error{border-color:#a95f73;background:#3a2532;color:#ffabb8}.system-meta .ai-header-state.ai-unknown{border-color:#61758d;background:#233247;color:#cfdbeb}
+.ai-header-state .dot{background:currentColor;box-shadow:none}
+.overview-grid .ai-status-banner.ai-off{background:#233247;border-color:#6a829d;color:#d5e2f1}.ai-off .ai-status-icon{background:#acc7ec18}.ai-off p{color:#b7c9dd}.system-meta .ai-header-state.ai-off{background:#233247;border-color:#6a829d;color:#d5e2f1}
+@media(prefers-reduced-motion:reduce){.ai-status-banner .spin{animation:none}}
+.topbar .system-meta .date{font-size:13px;font-weight:400}
+.topbar .system-meta>time{font-size:15px;font-weight:700;line-height:1.2;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.ai-status-banner .partial-ai-warning{color:#ffb2bf;font-size:11px;line-height:1.5;margin-top:6px}
+.camera-ai-indicator{display:flex;align-items:center;gap:7px;max-width:calc(100% - 100px);flex-wrap:wrap}
+.camera-observation{font-size:10px;color:#d0e3f0;background:#10263be8;border:1px solid #44617a;border-radius:4px;padding:4px 7px;line-height:1.3}

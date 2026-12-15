@@ -1,0 +1,12 @@
+{
+  "installed": {
+    "client_id": "950134685478-umnvv3uj3tebko918bk7hnljrh014h5l.apps.googleusercontent.com",
+    "client_secret": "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",
+    "project_id": "project-67f728e4-d91a-49e0-a3d",
+    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+    "token_uri": "https://oauth2.googleapis.com/token",
+    "redirect_uris": [
+      "http://localhost"
+    ]
+  }
+}

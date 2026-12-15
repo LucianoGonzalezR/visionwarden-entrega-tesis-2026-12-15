@@ -1,0 +1,147 @@
+/* VisionWarden · Focus. Shared visual direction for current and future screens. */
+:root{
+  --navy:#101e32;--blue:#2855e8;--turquoise:#35d0bd;--ice:#edf3f8;--white:#fff;
+  --green:var(--turquoise);--border:#2a3b50;--muted:#a0afc3;
+  --mono:Inter,Arial,sans-serif;
+  font-family:Inter,Arial,sans-serif;color:var(--ice);background:var(--navy);
+}
+.app-shell{background:var(--navy)}
+.topbar{background:#101e32;border-color:var(--border)}
+.brand{gap:11px}.brand-mark{width:43px;height:43px;background:transparent;box-shadow:none}.brand-mark img{width:100%;height:100%}
+.brand h1{font-family:Manrope,Inter,Arial,sans-serif;font-size:21px;letter-spacing:-.8px;color:white;font-weight:800}
+.brand-subtitle{color:#a4b4c9;font-family:Inter,Arial,sans-serif;letter-spacing:.15px;font-size:10px}
+.system-meta{font-size:11px;letter-spacing:0}.system-state{color:var(--turquoise)}
+.dot.green{background:var(--turquoise);box-shadow:0 0 7px #35d0bd40}.dot.gray{background:#65768b}
+.date,.operator{color:#a0b0c5;border-color:#2a3b50}.system-meta time{color:#edf3f8;font-variant-numeric:tabular-nums}
+.menu-button{color:#d7e2ef;background:#1b2d44;border-color:#30445e}.menu-button:hover{background:#243b57}
+.status-strip{background:#101e32;border-color:#2a3b50;padding-top:12px;padding-bottom:12px}
+.status-card{border-radius:9px;min-height:58px;background:#172a40}
+.status-card.green{color:var(--turquoise);background:#152e3c;border-color:#285259}
+.status-card.blue{color:#a6bdff;background:#182b49;border-color:#304771}
+.status-card.red{color:#ff919c;background:#382532;border-color:#73414d}
+.status-card.neutral{color:#acbbce;background:#1a2b40;border-color:#36465c}
+.eyebrow{font-family:Inter,Arial,sans-serif;font-size:9px;color:#a7b6c9;letter-spacing:.9px;font-weight:500}
+.status-card strong{font-family:Manrope,Inter,Arial,sans-serif;font-size:15px;font-weight:750}
+.dashboard{padding-top:16px;background:linear-gradient(135deg,#122338,#101e32 65%)}
+.camera-card{border-color:#365069;background:#0d192a;box-shadow:0 4px 14px #00000014;border-radius:10px}
+.camera-header{background:#1b2e44;border-color:#31465d;height:38px;min-height:38px}
+.camera-title h2{font-family:Manrope,Inter,Arial,sans-serif;color:#edf3f8;font-size:12px;font-weight:700}
+.camera-location{color:#a0b1c7}.connection-badge{font-family:Inter,Arial,sans-serif;font-size:9px;background:#22344b;border-color:#3c4d62;color:#93a6bd}
+.connection-badge.connected{background:#153d42;border-color:#2c6164;color:#68e0d1}
+.camera-feed{background:#0c1725}.camera-feed.live{background:radial-gradient(ellipse at center,#15293b,#0c1725 90%)}
+.camera-id{color:#7c92aa;font-size:9px;letter-spacing:1px}.corner{border-color:#35d0bd;opacity:.45}
+.feed-placeholder{color:#445f73}.feed-placeholder span{color:#8197ad;font-size:9px;letter-spacing:1.5px}
+.feed-bottom{color:#8da2b8;font-variant-numeric:tabular-nums}
+.detection-label{background:#14313a;color:#62d7c9;border-color:#28545a;font-size:9px;letter-spacing:.1px}
+.is-disabled .camera-header{background:#18283b}.is-disabled .camera-title h2{color:#7c90a7}.is-disabled .camera-location{color:#72869e}
+.is-disabled .feed-placeholder{opacity:.65}.is-disabled .corner,.is-disabled .camera-id{opacity:.35}
+.has-alert{border-color:#ed7987;box-shadow:0 0 0 1px #ed798735}.has-alert .camera-header{background:#3a2737}
+.has-alert .feed-placeholder,.has-alert .feed-placeholder span{color:#ff9ba6}.alert-label{color:#ffa3ae;background:#452b38;border-color:#845163}
+.panel{background:#182b40;border-color:#2a4058;box-shadow:none;border-radius:10px}
+.panel h2{color:#a0b2c9;font-family:Manrope,Inter,Arial,sans-serif;font-weight:700}
+.control-button{font-family:Inter,Arial,sans-serif;font-weight:500}
+.control-button.start{background:var(--blue);border-color:#426cf1;color:white}
+.control-button.start:hover:not(:disabled){background:#3968f2}
+.control-button.start:disabled{background:#213b65;border-color:#355380;color:#b4c8ef;opacity:.7}
+.control-button.stop{background:#182b40;border-color:#ac5b6c;color:#ff9ca7}
+.control-button.stop:hover:not(:disabled){background:#422c3c}
+.control-button.refresh{background:#20374f;border-color:#36506c;color:#d1deec}.control-button.refresh:hover:not(:disabled){background:#2a4562}
+.control-divider{background:#2a4058}
+.control-button.simulate{background:#382a3b;border-color:#765061;color:#ffabb6}.control-button.simulate:hover:not(:disabled){background:#4a3042}
+.control-button.acknowledge{background:#15434a;border-color:#367e80;color:#7ce9dd}
+.detection dl{font-family:Inter,Arial,sans-serif;font-size:10px}.detection dt{color:#a1b3c9}.detection dd{color:#e0e9f4}
+.event{background:#20354c;border-color:#334b65;font-family:Inter,Arial,sans-serif;flex-shrink:0}.event h3{color:#dfE8f3;font-weight:500;font-size:10px}.event p{color:#a2b3ca;font-size:9px}
+.event.alert{background:#392b3a;border-color:#714557}.event.alert h3{color:#ffa2ae}
+.event-list{scrollbar-width:thin;scrollbar-color:#48617c transparent}
+.footer{background:#101e32;border-color:#2a3b50;color:#a0b0c5;font-family:Inter,Arial,sans-serif;font-size:10px;letter-spacing:.1px}
+.toast{background:#edf3f8;color:#101e32;border-color:#c9d6e3}.toast svg{color:#127e72}
+.menu-backdrop{background:#020b1855}.menu-popover{background:#182b40;border-color:#34506a;color:#edf3f8}
+.menu-heading{font-family:Manrope,Inter,Arial,sans-serif}.icon-button{color:#bacadd}.icon-button:hover{background:#2a4058}
+.menu-popover a{color:white;background:#2855e8}.menu-popover p{color:#acbdd1}.menu-demo{border-color:#34506a;color:#9eb1c9;font-family:Inter,Arial,sans-serif}
+button:focus-visible,a:focus-visible{outline-color:var(--turquoise)}
+@media(min-width:1700px){.topbar{min-height:76px}}
+@media(max-width:1100px){.system-meta{gap:10px}.brand h1{font-size:19px}.brand-subtitle{font-size:9px}}
+@media(max-width:580px){.brand h1{font-size:19px}.brand-mark{width:37px;height:37px}.brand-subtitle{font-size:8px}.status-strip{padding-top:10px;padding-bottom:10px}.system-meta{font-size:10px}.footer{font-size:9px}}
+
+/* The video viewport stays 16:9 at every breakpoint, independently of screen height. */
+.dashboard{height:auto;flex:1;align-items:start}
+.camera-grid{grid-template-rows:none;grid-auto-rows:auto;align-content:start}
+.camera-card{align-self:start}
+.camera-feed{aspect-ratio:16 / 9;min-height:0;width:100%;flex:none}
+.sidebar{align-self:stretch}
+.events{min-height:190px}
+.event-list{min-height:0;max-height:320px}
+
+/* Desktop: fit both rows into the viewport, reducing width when height is limiting. */
+@media(min-width:851px){
+  .app-shell{height:100dvh;min-height:0;overflow:hidden}
+  .topbar{height:60px;min-height:60px;flex:0 0 60px;padding:8px 20px}
+  .brand-mark{width:36px;height:36px}.brand h1{font-size:19px}
+  .menu-button{padding:8px 13px}.menu-popover{top:54px}
+  .status-strip{height:42px;flex:0 0 42px;padding:4px 20px;gap:10px}
+  .status-card{height:34px;min-height:0;padding:5px 12px;gap:9px;border-radius:6px}
+  .status-card>svg{width:15px;height:15px}
+  .status-card>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0}
+  .status-card .eyebrow{font-size:9px;letter-spacing:.6px}
+  .status-card strong{margin:0;font-size:12px;white-space:nowrap}
+  .dashboard{height:auto;min-height:0;flex:1;padding:12px;grid-template-columns:minmax(0,1fr) 220px;gap:14px;align-items:stretch;container-type:size;overflow:hidden}
+  .camera-grid{width:min(100%,calc((100cqh - 80px) * 16 / 9 + 16px));justify-self:center;align-self:center;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;grid-template-rows:auto auto}
+  .camera-header{height:32px;min-height:32px}
+  .sidebar{min-height:0;gap:8px}
+  .panel{padding:12px}
+  .controls{gap:5px}.panel h2{margin-bottom:10px}.controls h2{margin-bottom:4px}
+  .control-button{min-height:32px}
+  .events{min-height:0;overflow:hidden}
+  .event-list{min-height:0;max-height:none;flex:1}
+  .footer{height:28px;min-height:28px;flex:0 0 28px;padding:6px 20px}
+}
+@media(min-width:851px) and (max-height:650px){
+  .topbar{height:52px;min-height:52px;flex-basis:52px}
+  .sidebar{gap:6px}.panel{padding:8px 10px}.panel h2{margin-bottom:7px}
+  .control-button{min-height:28px}.controls{gap:4px}
+  .detection dl{gap:6px}.event{padding:6px 8px}
+}
+
+/* Use the available side space for readable monitoring information. */
+.overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.overview .status-card{position:relative;display:block;height:auto;min-height:76px;padding:10px;border-radius:8px}
+.overview .status-card>svg{position:absolute;top:10px;right:10px;width:15px;height:15px}
+.overview .status-card>div{display:block;min-width:0}
+.overview .status-card .eyebrow{font-size:10px;line-height:1.4;letter-spacing:.25px;padding-right:20px}
+.overview .status-card strong{font-size:18px;margin-top:4px;line-height:1.15}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.controls h2,.controls .acknowledge{grid-column:1/-1}
+.controls .control-button{min-height:36px}
+.controls .simulate{font-size:11px}
+@media(min-width:851px){
+  .dashboard{display:flex;gap:14px}
+  .camera-grid{width:min(calc(100% - 294px),calc((100cqh - 80px) * 16 / 9 + 16px));flex:0 0 auto;align-self:flex-start;justify-self:start}
+  .sidebar{flex:1;min-width:280px;gap:12px}
+  .panel{padding:14px}
+  .panel h2{font-size:11px;letter-spacing:.7px;margin-bottom:12px}
+  .controls h2{margin-bottom:2px}
+  .event{padding:10px 12px}.event h3{font-size:12px}.event p{font-size:11px}
+}
+@media(min-width:851px) and (max-height:650px){
+  .sidebar{gap:8px}.panel{padding:10px}
+  .overview .status-card{min-height:57px;padding:8px}
+  .overview .status-card strong{font-size:16px}
+  .controls .control-button{min-height:30px}
+  .event{padding:8px 10px}
+}
+@media(max-width:850px){
+  .sidebar{grid-template-columns:1fr 1fr}
+  .overview,.controls{align-self:start}
+}
+@media(max-width:580px){
+  .sidebar{display:flex}.overview,.controls{width:100%}
+}
+@media(min-width:1700px) and (min-height:750px){
+  .panel{padding:18px}.panel h2{font-size:12px}
+  .overview .status-card{min-height:88px;padding:14px}
+  .overview .status-card>svg{top:14px;right:14px;width:18px;height:18px}
+  .overview .status-card .eyebrow{font-size:12px}
+  .overview .status-card strong{font-size:24px;margin-top:6px}
+  .controls .control-button{min-height:42px;font-size:13px}
+  .event h3{font-size:14px}.event p{font-size:12px}
+}

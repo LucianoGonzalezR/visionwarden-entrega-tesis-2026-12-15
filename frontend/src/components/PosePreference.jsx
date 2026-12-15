@@ -1,0 +1,5 @@
+import { PersonStanding } from 'lucide-react';
+export default function PosePreference({live,value,onChange}) {
+  const available=live.capabilities.poseSkeleton;
+  return <section className="panel settings-section pose-settings-section"><div className="pose-settings-heading"><div className="notification-settings-heading"><span className="notification-settings-icon"><PersonStanding size={22}/></span><h3>Show Pose Skeleton</h3></div><input className="switch" type="checkbox" role="switch" aria-label="Show Pose Skeleton" checked={value} disabled={!available||!live.online||live.busy} onChange={e=>onChange(e.target.checked)}/></div><p className="section-description">Show pose points and connections while AI monitoring is active. Hiding the skeleton keeps fall detection and notifications running.</p><p className="pose-setting-note">With AI OFF, the video is always clean.</p><p className="field-note">{!available?'This preference needs a backend update.':'Changes take effect when you select Save changes.'}</p></section>;
+}

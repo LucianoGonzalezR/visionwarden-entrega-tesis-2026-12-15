@@ -1,0 +1,62 @@
+/* Camera configuration: comfortable spacing and Focus brand accents. */
+.camera-settings-content{max-width:1120px;display:flex;flex-direction:column;gap:24px;margin-top:32px}
+.camera-settings-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.camera-settings-toolbar h3{font:700 16px Manrope,Inter,sans-serif;margin:0;color:var(--ice);display:flex;align-items:center;gap:12px}
+.camera-settings-toolbar h3 span{font:500 11px Inter,sans-serif;color:#a6bdff;border:1px solid #375480;background:#182e4e;border-radius:6px;padding:4px 8px}
+.camera-settings-toolbar p{font-size:12px;color:var(--muted);margin:8px 0 0}
+.camera-settings-page .camera-editor{padding:0;background:#172a40;border-color:#38577a;overflow:hidden;box-shadow:0 8px 24px #020a161c}
+.camera-editor-heading{display:flex;align-items:center;gap:14px;padding:22px 26px;border-bottom:1px solid #304a66;background:linear-gradient(110deg,#1a3554,#172a40 75%)}
+.camera-editor-heading h3{margin:0;font-size:17px}.camera-editor-heading p{font-size:12px;color:#afc2d8;margin:6px 0 0;line-height:1.5}
+.camera-settings-page .settings-camera-icon{width:44px;height:44px;flex-shrink:0;border-radius:11px;color:#a8c0ff;background:#233e68;border-color:#436291}
+.camera-settings-page .camera-editor .camera-config-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 22px;padding:26px}
+.camera-settings-page .camera-config-fields label:first-child{grid-column:auto}
+.camera-settings-page .camera-config-fields label{font-size:11px;letter-spacing:.2px;text-transform:none;color:#c3d3e6;gap:9px;min-width:0}
+.camera-settings-page .camera-config-fields input:not([type=checkbox]),.camera-settings-page .camera-config-fields select{min-height:44px;background:#0f2034;border-color:#3a526e;padding:12px 14px;font-size:13px}
+.camera-settings-page .camera-config-fields .camera-enabled-field{align-self:end;min-height:68px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:20px;background:#16313a;border:1px solid #2b545b;padding:13px 16px;border-radius:8px}
+.camera-enabled-field>span{display:flex;flex-direction:column;gap:6px}.camera-enabled-field strong{font-size:12px;font-weight:600;color:#d4e9e6}.camera-settings-page .camera-config-fields small{color:#91adc0;font-size:11px;line-height:1.5;letter-spacing:0;font-weight:400}.camera-settings-page .source-field{grid-column:1/-1}.camera-settings-page .source-field small{margin-top:1px}
+.camera-settings-page .camera-editor .camera-editor-actions{margin:0;padding:18px 26px;border-top:1px solid #30465e;background:#14253a;gap:12px}.camera-editor>.form-error{padding:0 26px 18px}
+.camera-settings-page .camera-settings-list{gap:18px}
+.camera-settings-page .saved-camera{padding:22px;background:#182b40;border-color:#324960;box-shadow:0 3px 12px #020b1618}
+.saved-camera .camera-config-heading{gap:14px;margin:0 0 22px;align-items:flex-start}.saved-camera-info{flex:1;min-width:0}.camera-settings-page .saved-camera h3{margin:2px 0 9px;font-size:16px;overflow-wrap:anywhere}
+.saved-camera-info p{font-size:12px;color:#a9bdd2;margin:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.saved-camera-info p>svg{color:#68c9c5;flex-shrink:0}
+.camera-position-chip{font-size:10px;color:#9db2ca;margin-left:4px;border-left:1px solid #3a516c;padding-left:10px}
+.camera-state-chip{font-size:10px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#b1bfd0;border:1px solid #425269;background:#25354a;border-radius:6px;padding:6px 8px;margin-top:1px}
+.camera-state-chip.enabled{color:#76ddcf;border-color:#32615e;background:#153b3c}.camera-state-chip .dot{width:5px;height:5px}
+.saved-camera-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;border-top:1px solid #30465e}.camera-support-note{font-size:11px;color:#91a9c2}.camera-settings-page .saved-camera-footer .form-actions{margin:0;gap:8px}
+.camera-settings-page .camera-edit-button{background:#1e355a;border-color:#3a5681;color:#b9ceff}.camera-settings-page .camera-edit-button:hover:not(:disabled){background:#294574}
+.camera-settings-page .camera-delete-button{background:transparent;border-color:transparent;color:#bd9eac}.camera-settings-page .camera-delete-button:hover:not(:disabled){background:#3a2937;color:#ffa3ae;border-color:#744959}
+.camera-settings-page .camera-delete-confirm{border-top:1px solid #704457;padding-top:16px;margin-top:18px;color:#e8b9c2;font-size:12px}.camera-disabled .settings-camera-icon{background:#26354a;border-color:#43536a;color:#93a8bf}
+@media(max-width:900px){.camera-settings-page .camera-settings-list{grid-template-columns:1fr}.camera-settings-content{max-width:760px}}
+@media(max-width:600px){.camera-settings-content{gap:20px;margin-top:24px}.camera-settings-toolbar{align-items:flex-start;gap:12px}.camera-settings-toolbar p{max-width:200px;line-height:1.5}.camera-editor-heading{padding:18px}.camera-settings-page .camera-editor .camera-config-fields{grid-template-columns:1fr;padding:20px 18px;gap:20px}.camera-settings-page .camera-editor .camera-editor-actions{padding:16px 18px}.camera-settings-page .saved-camera{padding:18px}.saved-camera .camera-config-heading{gap:10px;flex-wrap:wrap}.saved-camera-info{flex-basis:calc(100% - 58px)}.camera-state-chip{margin-left:54px}.saved-camera-footer{flex-wrap:wrap}.camera-settings-page .saved-camera-footer .form-actions{margin-left:auto}.camera-settings-toolbar h3{font-size:14px;gap:8px}}
+.camera-editor-fields{border:0;margin:0;padding:0;min-width:0}
+.rtsp-config{margin:0 26px 26px;padding:22px;border:1px solid #355273;border-radius:10px;background:#12243a}
+.rtsp-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.rtsp-heading h4{font:700 15px Manrope,Inter,sans-serif;margin:0;color:var(--ice)}
+.rtsp-heading p{font-size:12px;color:#a9bfd7;margin:6px 0 0}
+.rtsp-heading .secondary-button{font-size:11px;white-space:nowrap}
+.rtsp-saved{display:flex;align-items:flex-start;gap:12px;background:#153039;border:1px solid #2e555e;padding:16px;border-radius:8px;color:#7bdccf}
+.rtsp-saved>svg{flex-shrink:0}.rtsp-saved strong{font-size:13px;color:#d4e9e6}.rtsp-saved p,.rtsp-saved small{display:block;font-size:12px;color:#afc6d5;line-height:1.6;margin:7px 0 0;overflow-wrap:anywhere}
+.rtsp-saved small{font-size:11px;color:#96b0c5}
+.rtsp-mode{display:inline-flex;gap:4px;padding:4px;border:1px solid #34506e;border-radius:8px;background:#0e1e32;margin-bottom:20px}
+.rtsp-mode button{border:1px solid transparent;border-radius:5px;padding:9px 16px;font:600 12px Inter,sans-serif;background:transparent;color:#a7bdd4;cursor:pointer}
+.rtsp-mode button[aria-pressed=true]{background:#234775;border-color:#476dac;color:#dce9ff}.rtsp-mode button:hover:not(:disabled){color:white}
+.rtsp-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.rtsp-fields label{display:flex;flex-direction:column;gap:9px;color:#c3d3e6;font-size:11px;min-width:0}
+.rtsp-fields input{width:100%;min-height:44px;box-sizing:border-box;border:1px solid #3a526e;border-radius:6px;background:#0f2034;color:var(--ice);padding:12px 14px;font:13px Inter,sans-serif}
+.rtsp-fields .camera-address-control input{padding-right:88px}.rtsp-fields .rtsp-url{grid-column:1/-1}
+.rtsp-fields small,.rtsp-helper{font-size:11px;line-height:1.6;color:#91adc0;overflow-wrap:anywhere}.rtsp-helper{margin:16px 0 0}
+.rtsp-preview{margin-top:18px;padding:13px 15px;border:1px solid #304c68;border-radius:7px;background:#0d1d30}
+.rtsp-preview span{display:block;font-size:10px;color:#8ea8c5;margin-bottom:7px}.rtsp-preview code{font-size:12px;line-height:1.7;color:#b9d4e9;overflow-wrap:anywhere}
+.rtsp-notice{font-size:12px;line-height:1.6;padding:12px 14px;border:1px solid #41536b;border-radius:7px;background:#1d2c41;color:#b8c9dd;margin:16px 0 0}
+.rtsp-test{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px}.rtsp-test>span{flex:1;min-width:180px;font-size:11px;line-height:1.6;color:#9bb1c9}
+.rtsp-test .rtsp-test-success{color:#7ce0d0}.rtsp-test .rtsp-test-failure{color:#ffabb6}
+.rtsp-config input:focus-visible,.rtsp-mode button:focus-visible{outline:2px solid #729bfa;outline-offset:2px}
+.camera-editor-fields:disabled{opacity:.7}
+@media(max-width:600px){.rtsp-config{margin:0 18px 20px;padding:18px}.rtsp-heading{align-items:flex-start;flex-wrap:wrap}.rtsp-fields{grid-template-columns:1fr}.rtsp-mode{width:100%;box-sizing:border-box}.rtsp-mode button{flex:1}}
+.camera-empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;padding:54px 24px 58px;border:1px dashed #35506c;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#1d39543d,transparent 70%);margin-top:8px}
+.camera-empty-icon{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:20px;background:#1c3554;border:1px solid #3d5c83;color:#a7c5ff;margin-bottom:24px}
+.camera-empty-icon>span{position:absolute;bottom:-4px;right:-4px;display:grid;place-items:center;width:24px;height:24px;border:3px solid #122238;border-radius:50%;background:#35d0bd;color:#101e32}
+.camera-empty-state h3{font:700 19px Manrope,Inter,sans-serif;color:var(--ice);margin:0 0 10px}
+.camera-empty-state p{font-size:13px;line-height:1.7;color:#a8bdd4;max-width:360px;margin:0 0 24px}
+.camera-empty-state .primary-button{min-height:42px;padding-inline:18px}
+@media(max-width:600px){.camera-empty-state{padding:38px 18px 42px}.camera-empty-state h3{font-size:17px}}

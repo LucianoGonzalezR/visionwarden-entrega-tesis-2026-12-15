@@ -1,0 +1,23 @@
+{
+  "python": "3.12.16",
+  "packages": {
+    "pywebview": "6.2.1",
+    "pythonnet": "3.2.1",
+    "PyInstaller": "6.22.0",
+    "fastapi": "0.143.0",
+    "uvicorn": "0.54.0",
+    "keyring": "25.7.0",
+    "mediapipe": "1.0.0",
+    "opencv-python": "5.0.0.93",
+    "numpy": "2.5.2",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "python-dotenv": "1.2.4",
+    "google-auth": "2.59.1",
+    "google-auth-oauthlib": "1.5.0",
+    "requests-oauthlib": "2.0.0",
+    "oauthlib": "4.0.1",
+    "requests": "2.34.2"
+  }
+}

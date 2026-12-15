@@ -1,0 +1,23 @@
+/* Keep quick-view metadata and actions aligned consistently across all states. */
+.events{container-type:inline-size}
+.events .event.alert{grid-template-columns:minmax(0,1fr) 132px;column-gap:12px;padding:13px 14px}
+.events .event.alert h3{margin:0 0 6px;align-self:end;line-height:1.4;font-size:14px;font-weight:600;overflow-wrap:normal}
+.events .event.alert p{display:flex;flex-direction:column;gap:4px;align-self:start;line-height:1.45;margin:0}
+.events .event-zone{color:#d0ddeb;font-size:13px}.events .event time{color:#a9bdd3;font-size:12.5px;font-variant-numeric:tabular-nums}
+.events .event .event-status{width:132px;align-items:stretch;gap:6px}
+.events .event-status .physical-status{width:100%;align-items:stretch;gap:5px}
+.events .event-status .physical-state-trigger{width:100%;min-height:31px;justify-content:center;padding:6px 8px}
+.events .event-status .physical-state-trigger>svg:last-child{margin-left:auto}
+.events .event-status .physical-status small{display:block;text-align:center;line-height:1.3;font-size:9px}
+.events .event-status>.clear-events{width:100%;min-height:25px;text-align:center;font-size:10px;padding:4px 8px}
+.events .event-status>.clear-events:disabled{background:#ffffff03;border-color:#3b5066;color:#96abc1;opacity:.8}
+.camera-ai-indicator{position:absolute;top:12px;left:14px;z-index:2;pointer-events:none;display:flex}
+.camera-ai-indicator .detection-label{background:#14313aeb;padding:5px 8px;box-shadow:0 1px 5px #0003}.camera-ai-indicator .alert-label{background:#452b38eb}
+@media(max-width:600px){.events .event.alert{grid-template-columns:minmax(0,1fr) 128px;column-gap:10px}.events .event .event-status{grid-column:2;grid-row:1/3;width:128px;align-items:stretch}}
+@media(max-width:360px){.events .event.alert{grid-template-columns:minmax(0,1fr)}.events .event .event-status{grid-column:1;grid-row:auto;margin-top:10px;width:100%}.events .event-status .physical-status{max-width:160px}.events .event-status>.clear-events{max-width:160px}}
+/* Use the actual panel width, including fullscreen, rather than viewport width. */
+@container(max-width:300px){.events .event.alert{grid-template-columns:minmax(0,1fr);row-gap:10px}.events .event.alert h3,.events .event.alert p{grid-column:1;align-self:start}.events .event .event-status{grid-column:1;grid-row:3;width:100%;margin-top:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px}.events .event-status>.clear-events{align-self:start;min-height:31px}.events .event-status .physical-state-trigger{max-width:none}.events .event-status .physical-status small{text-align:left;padding-left:8px}}
+/* Reserve a readable sidebar before sizing the two 16:9 camera columns. */
+@media(min-width:851px){.dashboard{--sidebar-min:380px}.dashboard .sidebar{flex:1 1 0;min-width:var(--sidebar-min);container-type:inline-size}.dashboard .camera-grid{width:min(calc(100% - var(--sidebar-min) - 14px),calc((100cqh - 72px) * 16 / 9 + 16px))}}
+@media(min-width:851px) and (max-width:1200px){.dashboard{--sidebar-min:340px}}
+@container(max-width:320px){.sidebar .controls{grid-template-columns:1fr}.sidebar .overview .status-card .eyebrow{font-size:10px}.sidebar .ai-status-banner{gap:10px;padding-inline:12px}.sidebar .ai-status-banner strong{font-size:19px}}
