@@ -39,7 +39,7 @@ test('payload credentials stay separate and preview never includes the password'
 test('blank passwords preserve saved credentials and metadata updates omit connection',()=>{
   const draft={...quick,password:''};
   assert.equal('password' in buildConnection(draft,true),false);
-  assert.throws(()=>buildConnection(draft,false),/password/);
+  assert.throws(()=>buildConnection(draft,false),/contraseña/);
   assert.deepEqual(cameraPayload(metadata,draft,false),{name:'Camera',location:'Room',position:1,enabled:true});
   assert.equal(buildConnection({...draft,username:''},false).username,'');
 });
@@ -49,7 +49,7 @@ test('mode conversion keeps shared values and refuses lossy conversion',()=>{
   assert.equal(advanced.password,quick.password);assert.equal(advanced.username,quick.username);
   assert.equal(advanced.url,'rtsp://camera.local:554/Streaming/Channels/101');
   assert.equal(switchConnectionMode(advanced,'quick').host,'camera.local');
-  for(const url of ['rtsp://host/other','rtsp://host/Streaming/Channels/101?x=1','rtsps://host/Streaming/Channels/101'])assert.throws(()=>switchConnectionMode({...advanced,url},'quick'),/Keep Advanced/);
+  for(const url of ['rtsp://host/other','rtsp://host/Streaming/Channels/101?x=1','rtsps://host/Streaming/Channels/101'])assert.throws(()=>switchConnectionMode({...advanced,url},'quick'),/modo Avanzada/);
 });
 
 test('detail adapter drops legacy references and every returned password',()=>{
@@ -80,7 +80,7 @@ test('connection tests require actual boolean responses; errors never echo backe
   assert.deepEqual(await testCameraConnection({id:1,connection}),{connected:false});
   assert.deepEqual(calls[1],{url:'/api/cameras/test-connection',body:{camera_id:1,connection}});
   mock.mock.mockImplementation(async()=>respond({success:true}));
-  await assert.rejects(testCameraConnection({id:1}),/valid connection test result/);
+  await assert.rejects(testCameraConnection({id:1}),/resultado válido para la prueba de conexión/);
 });
 
 test('saved structured connections require backend confirmation, with sanitized results',async t=>{
@@ -89,5 +89,5 @@ test('saved structured connections require backend confirmation, with sanitized 
   const result=await updateCamera(1,cameraPayload(metadata,quick,true));
   assert.equal(result.connection.password,undefined);
   mock.mock.mockImplementation(async()=>respond({...metadata,id:1}));
-  await assert.rejects(createCamera(cameraPayload(metadata,quick,true)),/did not confirm/);
+  await assert.rejects(createCamera(cameraPayload(metadata,quick,true)),/no confirmó/);
 });

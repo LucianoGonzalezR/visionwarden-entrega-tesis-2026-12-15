@@ -25,8 +25,8 @@ def until(condition, seconds=4):
 @pytest.fixture
 def setup(tmp_path,monkeypatch):
     monkeypatch.setattr(db,'DB_FILE',tmp_path/'multi.sqlite3')
-    monkeypatch.setenv('FALLGUARD_RTSP_URL','rtsp://fake.invalid/one')
-    monkeypatch.setenv('FALLGUARD_VIDEO_MODE','clean')
+    monkeypatch.setenv('VISIONWARDEN_RTSP_URL','rtsp://fake.invalid/one')
+    monkeypatch.setenv('VISIONWARDEN_VIDEO_MODE','clean')
     monkeypatch.setattr(credentials,'list_references',lambda:set())
     state={'one':True,'two':True}
     opened=[]

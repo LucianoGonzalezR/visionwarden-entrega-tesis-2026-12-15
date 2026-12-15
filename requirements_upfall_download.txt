@@ -1,2 +1,0 @@
-# Optional historical Google Drive downloader, separate from Gmail authorization.
-PyDrive2

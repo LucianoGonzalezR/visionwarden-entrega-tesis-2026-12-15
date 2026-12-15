@@ -6,9 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import evaluar_modelo_fallguard_v3 as evaluation
-
-
+from investigacion import evaluar_modelo_visionwarden_v3 as evaluation
 def real_row(session,take_id,label,target,signal,*,domain='real_v3',split='test'):
     uid=f'{session}:take_{take_id:06d}'
     return dict(domain=domain,take_uid=uid,session_uid=session,session=session,take_id=take_id,
@@ -133,6 +131,26 @@ def test_candidate_cannot_be_evaluated_against_different_training_sources(tmp_pa
     candidate['training_manifest']['inputs']['real_csv']['sha256']='0'*64
     with pytest.raises(ValueError,match='misma entrada'):
         evaluation.evaluate(**sources,output=tmp_path/'evaluation')
+
+
+def test_final_model_can_be_evaluated_without_loading_the_historical_model(tmp_path,monkeypatch):
+    sources,baseline,candidate=comparison_inputs(tmp_path,monkeypatch)
+    sources.pop('baseline_model').unlink()
+    output=tmp_path/'final_v3'
+    report=evaluation.evaluate(**sources,output=output)
+    assert report['historical_baseline_evaluated'] is False
+    assert baseline['model'].seen==[] and candidate['model'].seen==[.9,.6,.9,.6]
+    assert all(set(domain)=={'v3'} for domain in report['by_domain'].values())
+    assert (output/'metricas_test_v3.json').is_file()
+    assert 'baseline_model' not in report['inputs']
+
+
+def test_v3_only_evaluation_still_rejects_different_training_data(tmp_path,monkeypatch):
+    sources,_,candidate=comparison_inputs(tmp_path,monkeypatch)
+    sources.pop('baseline_model')
+    candidate['training_manifest']['inputs']['real_csv']['sha256']='0'*64
+    with pytest.raises(ValueError,match='misma entrada'):
+        evaluation.evaluate(**sources,output=tmp_path/'final_v3')
     assert not (tmp_path/'evaluation').exists()
 
 

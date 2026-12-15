@@ -28,7 +28,7 @@ export default function useMonitor(enabled) {
         else if (monitor.sessionId !== progress.current.session || monitor.frameSeq > progress.current.seq) progress.current = {session:monitor.sessionId,seq:monitor.frameSeq,at:now};
         const fresh = monitor.status === 'RUNNING' && monitor.frameSeq > 0 && now - progress.current.at < 8000 && !monitor.hasError && (monitor.rtspStatus === null || monitor.rtspStatus === 'OK') && (monitor.frameAgeMs === null || monitor.frameAgeMs < 8000);
         setFramesFresh(fresh);
-        setSnapshot({ cameras, monitor, online:true, loading:false, error: monitor.hasError || monitor.status === 'ERROR' ? 'The detector reported an error. Check the Python console.' : '' });
+        setSnapshot({ cameras, monitor, online:true, loading:false, error: monitor.hasError || monitor.status === 'ERROR' ? "El detector informó un error. Revisá el estado de las cámaras y volvé a intentar." : '' });
       } catch (error) {
         if (disposed) return;
         setFramesFresh(false);
@@ -52,7 +52,7 @@ export default function useMonitor(enabled) {
     try {
       const result = await (active ? startMonitor : stopMonitor)(commandController.current.signal);
       const confirmed = result && ['STOPPED','STARTING','RUNNING','STOPPING','ERROR'].includes(result.status);
-      if (!confirmed) throw new Error('Unexpected monitor command response. Refresh to check the current state.');
+      if (!confirmed) throw new Error("La respuesta al comando de monitoreo es inesperada. Actualizá para consultar el estado actual.");
       if (commandController.current.signal.aborted) return;
       setSnapshot(previous=>({...previous,monitor:previous.monitor ? {...previous.monitor,status:result.status} : null}));
       if (!active) setFramesFresh(false);

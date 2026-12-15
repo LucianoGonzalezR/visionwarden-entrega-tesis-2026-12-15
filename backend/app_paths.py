@@ -19,7 +19,7 @@ def data_root():
         if not local:
             raise RuntimeError('No se encontró el directorio de datos de Windows')
         return Path(local)/'VisionWarden'
-    return RESOURCE_ROOT/'data_fallguard'
+    return RESOURCE_ROOT/'data_visionwarden'
 
 
 def credential_service(kind):

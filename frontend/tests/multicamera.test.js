@@ -6,7 +6,7 @@ import {attachCameraAnalysis,canStartGlobal,canStopGlobal,cameraChangeNeedsStop,
 import {waitForSnapshot} from '../src/services/snapshotRetry.js';
 import {mergeEvents} from '../src/hooks/useVisionWarden.js';
 if(typeof globalThis.fetch!=='function')globalThis.fetch=()=>{};
-const rawCameras=[5,6].map((id,index)=>({id,position:index+1,name:`Camera ${id}`,location:'Room',enabled:true,stream_supported:true,runtime_status:'STOPPED',analysis_status:'STOPPED',capture_status:'CONNECTED',video_available:true,frame_age_ms:20,capture_frame_seq:100}));
+const rawCameras=[5,6].map((id,index)=>({id,position:index+1,name:`Cámara ${id}`,location:'Room',enabled:true,stream_supported:true,runtime_status:'STOPPED',analysis_status:'STOPPED',capture_status:'CONNECTED',video_available:true,frame_age_ms:20,capture_frame_seq:100}));
 const monitor=(status='STOPPED',extra={})=>normalizeMonitor({status,monitoring_enabled:status!=='STOPPED',session_id:status==='STOPPED'?null:'global',cameras:[5,6].map(camera_id=>({camera_id,status,session_id:status==='RUNNING'?`worker-${camera_id}`:null})),...extra});
 const attach=(cameras,m)=>cameras.map(c=>attachCameraAnalysis(c,m));
 

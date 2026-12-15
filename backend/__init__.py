@@ -1,1 +1,1 @@
-"""Backend local de FallGuard."""
+"""Backend local de VisionWarden."""

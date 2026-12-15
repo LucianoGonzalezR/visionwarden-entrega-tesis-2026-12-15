@@ -80,7 +80,7 @@ export default function MailSenderSettings({live,onSaved,onBusyChange,setupBusy=
   function finish() {
     return run('continue',async signal=>{
       const value=await refresh(signal);
-      if(!googleSenderReady(value))throw new Error('No connected sender');
+      if(!googleSenderReady(value))throw new Error("Sin remitente conectado");
       await onSaved?.();
     });
   }
@@ -99,7 +99,7 @@ export default function MailSenderSettings({live,onSaved,onBusyChange,setupBusy=
 
   return <section className="panel settings-section mail-sender-section" aria-busy={loading||Boolean(action)}>
     <h3>Cuenta que envía las alertas</h3>
-    <p>Conectá la cuenta de Google que enviará los avisos. La dirección que los recibe se configura por separado en Detection Settings y puede ser de cualquier proveedor.</p>
+    <p>Conectá la cuenta de Google que enviará los avisos. El destinatario se configura por separado en Configuración de detección y puede ser de cualquier proveedor.</p>
     <p>Google te pedirá permiso para enviar correo y confirmar la dirección remitente. VisionWarden no solicita acceso para leer tu bandeja ni te pide la contraseña.</p>
     {sender&&<>
       {ready&&<div className="mail-account-card"><span className="mail-account-badge">Cuenta vinculada</span><strong>{sender.email}</strong><p>Esta dirección será la remitente de las alertas.</p></div>}

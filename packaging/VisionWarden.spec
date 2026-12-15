@@ -4,7 +4,7 @@ from PyInstaller.utils.hooks import collect_all,collect_submodules,copy_metadata
 
 root=Path(SPECPATH).parent
 stage=root/'packaging/.build/stage'
-datas=[];binaries=[];hidden=['main_fallguard_v2_multipersona_visual','keyring.backends.Windows',
+datas=[];binaries=[];hidden=['motor_visionwarden','keyring.backends.Windows',
     'google_auth_oauthlib.flow','google.auth.transport.requests','google.oauth2.credentials']
 for package in ('mediapipe','webview','clr_loader'):
     d,b,h=collect_all(package,filter_submodules=lambda name:'.tests' not in name and '.test_' not in name)
@@ -13,7 +13,7 @@ hidden+=collect_submodules('sklearn',filter=lambda name:'.tests' not in name)
 for distribution in ('mediapipe','scikit-learn','pywebview','pythonnet','keyring',
                      'google-auth','google-auth-oauthlib','requests-oauthlib','oauthlib','requests'):
     datas+=copy_metadata(distribution)
-for relative in ('frontend','models','modelos_fallguard','backend/assets','THIRD-PARTY-LICENSES'):
+for relative in ('frontend','models','backend/assets','THIRD-PARTY-LICENSES'):
     datas.append((str(stage/relative),relative))
 for name in ('build-versions.json','release-inputs.json'):datas.append((str(stage/name),'.'))
 if (stage/'codex-rejected-cas.pem').is_file():

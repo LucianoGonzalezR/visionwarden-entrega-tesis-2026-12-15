@@ -21,7 +21,7 @@ export default function CameraConnectionEditor({camera,live,run,onClose}) {
         const [available,row]=await Promise.all([getCameraCapabilities(controller.signal),camera?getCamera(camera.id,controller.signal):Promise.resolve(null)]);
         if(controller.signal.aborted)return;
         setCapabilities(available);setSaved(row?.connection||null);setConnection(draftFromConnection(row?.connection));
-      } catch {if(!controller.signal.aborted){setLoadFailed(true);setError('Camera details could not be loaded. Close this editor and try again.');}}
+      } catch {if(!controller.signal.aborted){setLoadFailed(true);setError("No se pudieron cargar los datos de la cámara. Cerrá el editor y volvé a intentarlo.");}}
       finally {if(!controller.signal.aborted)setLoading(false);}
     }
     load();
@@ -59,48 +59,48 @@ export default function CameraConnectionEditor({camera,live,run,onClose}) {
   }
   async function save(e){
     e.preventDefault();setError('');
-    if(!metadata.name.trim()){setError('Enter a camera name.');return;}
+    if(!metadata.name.trim()){setError("Ingresá un nombre para la cámara.");return;}
     if(loading||loadFailed||locked||!live.online)return;
     let payload;
     try {payload=cameraPayload(metadata,connection,editingConnection,!!saved?.password_configured);}
     catch(e){setError(e.message);return;}
-    if(cameraChangeNeedsStop(live.monitor,camera,payload,camera?'update':'create')){setError('Stop global AI before changing this camera connection or enablement.');return;}
+    if(cameraChangeNeedsStop(live.monitor,camera,payload,camera?'update':'create')){setError("Detené la IA global antes de cambiar la conexión o habilitación de esta cámara.");return;}
     if(camera&&payload.enabled===camera.enabled)delete payload.enabled;
     if(editingConnection){
-      if(!supportsWrite){setError('Saving a new connection is not available yet. Your existing connection has not changed.');return;}
+      if(!supportsWrite){setError("Todavía no se puede guardar una nueva conexión. La conexión existente se conserva.");return;}
     }
     // Metadata-only PATCH omits connection: never replace legacy credentials or resend a source URL.
     if(await run(()=>camera?live.update(camera.id,payload):live.create(payload)))onClose();
   }
 
   return <form className="panel camera-config camera-editor" onSubmit={save} noValidate>
-    <header className="camera-editor-heading"><span className="settings-camera-icon"><Video size={22}/></span><div><h3>{camera?'Edit camera':'New camera'}</h3><p>Give your camera a name and choose where it appears.</p></div></header>
+    <header className="camera-editor-heading"><span className="settings-camera-icon"><Video size={22}/></span><div><h3>{camera?"Editar cámara":"Nueva cámara"}</h3><p>Poné un nombre a la cámara y elegí dónde aparece.</p></div></header>
     <fieldset className="camera-editor-fields" disabled={locked}>
       <div className="camera-config-fields">
-        <label>Camera name<input required maxLength={100} value={metadata.name} placeholder="e.g. Entrance camera" onChange={e=>setMetadata(p=>({...p,name:e.target.value}))}/></label>
-        <label>Location<input maxLength={100} value={metadata.location} placeholder="e.g. Living room" onChange={e=>setMetadata(p=>({...p,location:e.target.value}))}/></label>
-        <label>Grid position<select value={metadata.position} onChange={e=>setMetadata(p=>({...p,position:Number(e.target.value)}))}>{[1,2,3,4].map(pos=><option key={pos} value={pos} disabled={live.cameras.some(c=>c.configured&&c.position===pos&&c.id!==camera?.id)}>Position {pos}</option>)}</select></label>
-        <label className="camera-enabled-field"><span><strong>Camera enabled</strong><small>{stopRequired?'Stop global AI before changing enablement.':'Include this camera in your monitoring setup.'}</small></span><input className="switch" type="checkbox" disabled={stopRequired} checked={metadata.enabled} onChange={e=>setMetadata(p=>({...p,enabled:e.target.checked}))}/></label>
+        <label>Nombre de la cámara<input required maxLength={100} value={metadata.name} placeholder="p. ej., Cámara de la entrada" onChange={e=>setMetadata(p=>({...p,name:e.target.value}))}/></label>
+        <label>Ubicación<input maxLength={100} value={metadata.location} placeholder="p. ej., Living" onChange={e=>setMetadata(p=>({...p,location:e.target.value}))}/></label>
+        <label>Posición en la grilla<select value={metadata.position} onChange={e=>setMetadata(p=>({...p,position:Number(e.target.value)}))}>{[1,2,3,4].map(pos=><option key={pos} value={pos} disabled={live.cameras.some(c=>c.configured&&c.position===pos&&c.id!==camera?.id)}>Posición {pos}</option>)}</select></label>
+        <label className="camera-enabled-field"><span><strong>Cámara habilitada</strong><small>{stopRequired?"Detené la IA global antes de cambiar la habilitación.":"Incluí esta cámara en el monitoreo."}</small></span><input className="switch" type="checkbox" disabled={stopRequired} checked={metadata.enabled} onChange={e=>setMetadata(p=>({...p,enabled:e.target.checked}))}/></label>
       </div>
-      <section className="rtsp-config" aria-label="Camera connection">
-        <div className="rtsp-heading"><div><h4>Camera connection</h4><p>Connect an IP camera using RTSP.</p></div>{camera&&<button type="button" className="secondary-button" disabled={stopRequired&&!editingConnection} onClick={toggleConnection}>{editingConnection?'Keep saved connection':'Change connection'}</button>}</div>
-        {stopRequired&&<p className="rtsp-notice">Global AI is active or stopping. Existing cameras allow name, location and position changes. Stop global AI to change connections or enablement. New cameras can be saved disabled.</p>}
-        {loading?<p className="rtsp-notice" role="status">Loading connection details…</p>:camera&&!editingConnection?<div className="rtsp-saved"><ShieldCheck size={22}/><div><strong>{saved?'Saved RTSP connection':'Legacy connection'}</strong><p>{saved?`${saved.host} · Port ${saved.port}`:'This camera uses an existing connection. You can edit its name, location and position without changing it.'}</p><small>{saved?(saved.password_configured?'A password is configured and stays hidden.':'No saved password reported.'):'Connection details are managed by the backend and are not exposed here.'}</small></div></div>:<>
-          <div className="rtsp-mode" role="group" aria-label="Connection setup mode"><button type="button" aria-pressed={connection.mode==='quick'} onClick={()=>switchMode('quick')}>Quick Setup</button><button type="button" aria-pressed={connection.mode==='advanced'} onClick={()=>switchMode('advanced')}>Advanced</button></div>
+      <section className="rtsp-config" aria-label="Conexión de la cámara">
+        <div className="rtsp-heading"><div><h4>Conexión de la cámara</h4><p>Conectá una cámara IP mediante RTSP.</p></div>{camera&&<button type="button" className="secondary-button" disabled={stopRequired&&!editingConnection} onClick={toggleConnection}>{editingConnection?"Conservar conexión guardada":"Cambiar conexión"}</button>}</div>
+        {stopRequired&&<p className="rtsp-notice">La IA global está activa o deteniéndose. Podés editar nombres, ubicaciones y posiciones. Para cambiar conexiones o habilitar cámaras, detené la IA. Las nuevas cámaras pueden guardarse deshabilitadas.</p>}
+        {loading?<p className="rtsp-notice" role="status">Cargando datos de conexión…</p>:camera&&!editingConnection?<div className="rtsp-saved"><ShieldCheck size={22}/><div><strong>{saved?"Conexión RTSP guardada":"Conexión anterior"}</strong><p>{saved?`${saved.host} · Puerto ${saved.port}`:"Esta cámara usa una conexión existente. Podés editar su nombre, ubicación y posición sin cambiarla."}</p><small>{saved?(saved.password_configured?"Hay una contraseña configurada y permanece oculta.":"No hay una contraseña guardada."):"Los datos de conexión se administran en el servicio local y no se muestran acá."}</small></div></div>:<>
+          <div className="rtsp-mode" role="group" aria-label="Modo de configuración de la conexión"><button type="button" aria-pressed={connection.mode==='quick'} onClick={()=>switchMode('quick')}>Rápida</button><button type="button" aria-pressed={connection.mode==='advanced'} onClick={()=>switchMode('advanced')}>Avanzada</button></div>
           <div className="rtsp-fields">
-            {connection.mode==='quick'?<><label>IP address / Host<input autoComplete="off" spellCheck={false} value={connection.host} onChange={e=>update('host',e.target.value)} placeholder="192.168.1.100 or camera.local"/></label><label className="rtsp-port">RTSP port<input inputMode="numeric" autoComplete="off" value={connection.port} onChange={e=>update('port',e.target.value)} placeholder="554"/></label></>:<label className="rtsp-url">RTSP URL · without credentials<input autoComplete="off" spellCheck={false} value={connection.url} onChange={e=>update('url',e.target.value)} placeholder="rtsp://camera.local:554/stream?channel=1"/><small>Keep username and password in the separate fields below.</small></label>}
-            <label>Username<input autoComplete="off" spellCheck={false} value={connection.username} onChange={e=>update('username',e.target.value)} placeholder="Camera username"/></label>
-            <label>Password<div className="camera-address-control"><input id={passwordId} type={showPassword?'text':'password'} autoComplete="new-password" value={connection.password} onChange={e=>update('password',e.target.value)} placeholder={saved?.password_configured?'Leave blank to keep the saved password':'Camera password'}/><button type="button" className="address-visibility-button" aria-controls={passwordId} aria-pressed={showPassword} aria-label={showPassword?'Hide password':'Show password'} onClick={()=>setShowPassword(value=>!value)}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}<span>{showPassword?'Hide':'Show'}</span></button></div>{saved?.password_configured&&<small>Password configured. Enter a new one only to replace it.</small>}</label>
+            {connection.mode==='quick'?<><label>Dirección IP / Servidor<input autoComplete="off" spellCheck={false} value={connection.host} onChange={e=>update('host',e.target.value)} placeholder="192.168.1.100 o camara.local"/></label><label className="rtsp-port">Puerto RTSP<input inputMode="numeric" autoComplete="off" value={connection.port} onChange={e=>update('port',e.target.value)} placeholder="554"/></label></>:<label className="rtsp-url">URL RTSP · sin credenciales<input autoComplete="off" spellCheck={false} value={connection.url} onChange={e=>update('url',e.target.value)} placeholder="rtsp://camera.local:554/stream?channel=1"/><small>Ingresá el usuario y la contraseña en los campos separados de abajo.</small></label>}
+            <label>Usuario<input autoComplete="off" spellCheck={false} value={connection.username} onChange={e=>update('username',e.target.value)} placeholder="Usuario de la cámara"/></label>
+            <label>Contraseña<div className="camera-address-control"><input id={passwordId} type={showPassword?'text':'password'} autoComplete="new-password" value={connection.password} onChange={e=>update('password',e.target.value)} placeholder={saved?.password_configured?"Dejá vacío para conservar la contraseña guardada":"Contraseña de la cámara"}/><button type="button" className="address-visibility-button" aria-controls={passwordId} aria-pressed={showPassword} aria-label={showPassword?"Ocultar contraseña":"Mostrar contraseña"} onClick={()=>setShowPassword(value=>!value)}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}<span>{showPassword?"Ocultar":"Mostrar"}</span></button></div>{saved?.password_configured&&<small>Contraseña configurada. Ingresá una nueva solo si querés reemplazarla.</small>}</label>
           </div>
-          {connection.mode==='quick'&&<p className="rtsp-helper">Quick Setup uses /Streaming/Channels/101, a frequent path that works with your current camera. For a different path or URL parameters, choose Advanced.</p>}
-          <div className="rtsp-preview"><span>Connection preview · password hidden</span><code>{preview||'Complete the connection fields to see a preview.'}</code></div>
-          <p className="rtsp-helper">The saved password is never shown here. Credentials are sent separately to the backend for secure storage in Windows.</p>
-          {!supportsWrite&&<p className="rtsp-notice">Connection setup is ready here. Saving new connections will become available when the backend supports it.</p>}
+          {connection.mode==='quick'&&<p className="rtsp-helper">La configuración rápida usa /Streaming/Channels/101, una ruta habitual para esta cámara. Si necesitás otra ruta o parámetros de URL, elegí Avanzada.</p>}
+          <div className="rtsp-preview"><span>Vista previa de la conexión · contraseña oculta</span><code>{preview||"Completá los datos de conexión para ver una vista previa."}</code></div>
+          <p className="rtsp-helper">La contraseña guardada no se muestra. Las credenciales se envían por separado al servicio local y se guardan de forma segura en Windows.</p>
+          {!supportsWrite&&<p className="rtsp-notice">La conexión está preparada. Podrás guardarla cuando el servicio local admita esta función.</p>}
         </>}
-        <div className="rtsp-test"><button type="button" className="secondary-button" disabled={locked||loadFailed||!live.online||!canTest} onClick={test}>{testing?<LoaderCircle size={16} className="spin"/>:<PlugZap size={16}/>} {testing?'Testing…':'Test Connection'}</button>{!loading&&!canTest&&<span>Connection testing is not available with this backend yet.</span>}{testResult&&<span className={testResult.connected?'rtsp-test-success':'rtsp-test-failure'} role="status">{testResult.connected?'Connection successful.':'Connection failed. Check the camera address and credentials.'}</span>}</div>
+        <div className="rtsp-test"><button type="button" className="secondary-button" disabled={locked||loadFailed||!live.online||!canTest} onClick={test}>{testing?<LoaderCircle size={16} className="spin"/>:<PlugZap size={16}/>} {testing?"Probando…":"Probar conexión"}</button>{!loading&&!canTest&&<span>Esta versión del servicio local todavía no permite probar la conexión.</span>}{testResult&&<span className={testResult.connected?'rtsp-test-success':'rtsp-test-failure'} role="status">{testResult.connected?"Conexión exitosa.":"La conexión falló. Revisá la dirección, el usuario y la contraseña de la cámara."}</span>}</div>
       </section>
     </fieldset>
     {error&&<p role="alert" className="form-error">{error}</p>}
-    <footer className="form-actions camera-editor-actions"><button type="button" className="secondary-button" disabled={live.busy} onClick={onClose}>Cancel</button><button className="primary-button" disabled={locked||loadFailed||!live.online||(editingConnection&&!supportsWrite)}><Save size={16}/>{loading?'Loading…':live.busy?'Saving…':'Save Camera'}</button></footer>
+    <footer className="form-actions camera-editor-actions"><button type="button" className="secondary-button" disabled={live.busy} onClick={onClose}>Cancelar</button><button className="primary-button" disabled={locked||loadFailed||!live.online||(editingConnection&&!supportsWrite)}><Save size={16}/>{loading?"Cargando…":live.busy?"Guardando…":"Guardar cámara"}</button></footer>
   </form>;
 }

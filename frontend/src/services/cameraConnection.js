@@ -34,7 +34,7 @@ export async function getCameraCapabilities(signal) {
 }
 export async function testCameraConnection({id,connection},signal) {
   const result=await request(connection?'/api/cameras/test-connection':`/api/cameras/${id}/test`,{method:'POST',...(connection?{body:{connection,...(id?{camera_id:id}:{})}}:{}),signal});
-  if(typeof result?.connected!=='boolean') throw new ApiError('The backend did not return a valid connection test result.');
+  if(typeof result?.connected!=='boolean') throw new ApiError("El servicio local no devolvió un resultado válido para la prueba de conexión.");
   // Never display raw backend messages: they may include source URLs or credentials.
   return {connected:result.connected};
 }

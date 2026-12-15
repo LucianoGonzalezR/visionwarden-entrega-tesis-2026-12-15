@@ -25,7 +25,7 @@ test('a stopped detector can explicitly have no selected camera',()=>{
 
 test('malformed history is isolated instead of becoming an offline camera backend',async t=>{
   const snapshot=eventSnapshot([{...orphan,status:'BROKEN'}]);
-  assert.equal(snapshot.events,null);assert.match(snapshot.error,/Camera settings are still available/);
+  assert.equal(snapshot.events,null);assert.match(snapshot.error,/configuración de cámaras sigue disponible/);
   mockApiFetch(t,async()=>({ok:true,status:200,json:async()=>[{...orphan,camera_id:'invalid'}]}));
   assert.equal((await getEventSnapshot()).events,null);
   assert.equal(normalizeEvents([]).length,0);

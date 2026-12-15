@@ -4,9 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import capturar_dataset_real_v3 as capture
-
-
+from investigacion import capturar_dataset_v3 as capture
 def test_camera_catalog_reads_only_installed_metadata(tmp_path):
     path=tmp_path/'source.sqlite3'
     with sqlite3.connect(path) as con:
@@ -78,7 +76,7 @@ def test_capture_reuses_ui_without_rewriting_v2_and_stores_safe_metadata(tmp_pat
 
 def test_actual_session_writer_has_v2_manifest_and_v3_negative_label(tmp_path,monkeypatch):
     import csv
-    import capturar_dataset_real as legacy
+    from investigacion import captura_base as legacy
     output=[]
     def write_only():
         args=legacy.parse_args()

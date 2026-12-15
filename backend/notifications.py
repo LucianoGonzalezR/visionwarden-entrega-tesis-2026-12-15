@@ -88,7 +88,7 @@ Notificación automática generada por VisionWarden.</td></tr>
 
 def _logo():
     """Logo opcional. Si falta o es inválido, el correo conserva la marca textual."""
-    configured = os.getenv("FALLGUARD_EMAIL_LOGO_PATH", "").strip()
+    configured = os.getenv("VISIONWARDEN_EMAIL_LOGO_PATH", "").strip()
     path = Path(configured) if configured else Path("assets/visionwarden-logo.png")
     if not path.is_absolute():
         path = Path(__file__).resolve().parent / path
@@ -194,7 +194,7 @@ def _confidence(value):
         if isinstance(value, bool):
             return None
         number = float(value)
-        scale = float(os.getenv("FALLGUARD_EMAIL_CONFIDENCE_SCALE", "1"))
+        scale = float(os.getenv("VISIONWARDEN_EMAIL_CONFIDENCE_SCALE", "1"))
         if scale not in (1, 100) or not math.isfinite(number) or not 0 <= number <= scale:
             return None
         return f"{number / scale * 100:.2f}%"
@@ -281,7 +281,7 @@ def notify_event_async(event):
     with _workers_lock:
         if gate.blocked:
             return False
-        thread = Thread(target=worker, name="FallGuard-Email", daemon=True)
+        thread = Thread(target=worker, name="VisionWarden-Email", daemon=True)
         _workers.add(thread)
         thread.start()
     return True

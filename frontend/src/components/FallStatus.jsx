@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Clock3, PersonStanding, HeartHandshake, ChevronDown, Check } from 'lucide-react';
 
-export const fallStatuses = { in_progress: 'In progress', recovered: 'Recovered', assisted: 'Assisted' };
+export const fallStatuses = { in_progress: "En curso", recovered: "Recuperada", assisted: "Asistida" };
 const statusIcons = { in_progress: Clock3, recovered: PersonStanding, assisted: HeartHandshake };
 const choices = Object.keys(fallStatuses);
 
@@ -42,7 +42,7 @@ export default function FallStatus({ incident, onChange }) {
     }
   }
 
-  return <div className="fall-status"><button ref={trigger} className={`incident-status-button ${incident.status}`} aria-label={`Fall status ${incident.id}: ${fallStatuses[incident.status]}`} aria-haspopup="menu" aria-expanded={Boolean(position)} aria-controls={position ? menuId : undefined} onClick={() => position ? close() : open()} onKeyDown={event => {if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {event.preventDefault();open();}}}><Icon size={14} /><span>{fallStatuses[incident.status]}</span><ChevronDown className="status-chevron" size={13} /></button><span className="status-source">{incident.statusSource === 'manual' ? 'Manual' : incident.statusSource === 'ai' ? 'AI' : 'Demo'}</span>
-    {position && createPortal(<div ref={menu} id={menuId} role="menu" aria-label="Change fall status" className="incident-status-menu" style={position} onKeyDown={keyboard}><span className="status-menu-caption">Fall status</span>{choices.map(value => {const OptionIcon = statusIcons[value];return <button key={value} role="menuitemradio" aria-checked={incident.status === value} className={`status-option ${value}`} onClick={() => {onChange(incident.id,value);close(true);}}><OptionIcon size={16} /><span>{fallStatuses[value]}</span>{incident.status === value && <Check size={14} />}</button>;})}</div>,document.body)}
+  return <div className="fall-status"><button ref={trigger} className={`incident-status-button ${incident.status}`} aria-label={`Estado de la caída ${incident.id}: ${fallStatuses[incident.status]}`} aria-haspopup="menu" aria-expanded={Boolean(position)} aria-controls={position ? menuId : undefined} onClick={() => position ? close() : open()} onKeyDown={event => {if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {event.preventDefault();open();}}}><Icon size={14} /><span>{fallStatuses[incident.status]}</span><ChevronDown className="status-chevron" size={13} /></button><span className="status-source">{incident.statusSource === 'manual' ? 'Manual' : incident.statusSource === 'ai' ? 'AI' : "Demostración"}</span>
+    {position && createPortal(<div ref={menu} id={menuId} role="menu" aria-label="Cambiar estado de la caída" className="incident-status-menu" style={position} onKeyDown={keyboard}><span className="status-menu-caption">Estado de la caída</span>{choices.map(value => {const OptionIcon = statusIcons[value];return <button key={value} role="menuitemradio" aria-checked={incident.status === value} className={`status-option ${value}`} onClick={() => {onChange(incident.id,value);close(true);}}><OptionIcon size={16} /><span>{fallStatuses[value]}</span>{incident.status === value && <Check size={14} />}</button>;})}</div>,document.body)}
   </div>;
 }

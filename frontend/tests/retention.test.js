@@ -11,9 +11,9 @@ test('explicit closure uses global SQLite ID and changes neither acknowledgement
 });
 test('closure is not declared successful without a valid resolved_at or the correct ID',async t=>{
   const mock=mockApiFetch(t,async()=>({ok:true,status:200,json:async()=>event}));
-  await assert.rejects(resolveEvent(99),/did not confirm/);
+  await assert.rejects(resolveEvent(99),/no confirmó/);
   mock.mock.mockImplementation(async()=>({ok:true,status:200,json:async()=>({...event,id:100,resolved_at:'2026-10-13T12:00:00Z'})}));
-  await assert.rejects(resolveEvent(99),/did not confirm/);
+  await assert.rejects(resolveEvent(99),/no confirmó/);
 });
 test('retention age is 60 fulfilled days from detection with offsets, never from closure',()=>{
   const detected='2026-08-01T12:00:00-03:00',boundary=Date.parse(detected)+60*86400000;

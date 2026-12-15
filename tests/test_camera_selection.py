@@ -36,7 +36,7 @@ def client(tmp_path, monkeypatch):
     capture.capture_service.stop()
     monkeypatch.setattr(db, 'DB_FILE', tmp_path / 'cameras.sqlite3')
     monkeypatch.setattr(capture, 'open_rtsp', lambda url: Camera())
-    monkeypatch.setenv('FALLGUARD_RTSP_URL', 'rtsp://fake.invalid/live')
+    monkeypatch.setenv('VISIONWARDEN_RTSP_URL', 'rtsp://fake.invalid/live')
     with TestClient(api.app) as client:
         yield client
 

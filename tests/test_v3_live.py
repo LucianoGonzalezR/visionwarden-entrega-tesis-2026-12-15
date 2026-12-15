@@ -8,9 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import probar_modelo_v3 as live
-
-
+from investigacion import validar_modelo_en_vivo as live
 REFERENCE='camera/'+'a'*32+'/'+'b'*32
 PROFILE='c'*32
 
@@ -19,10 +17,10 @@ def source_database(path):
     with sqlite3.connect(path) as con:
         con.execute('CREATE TABLE cameras(id INTEGER PRIMARY KEY,name TEXT,location TEXT,source_url TEXT,enabled INTEGER,position INTEGER,connection_json TEXT,credential_ref TEXT)')
         con.execute('INSERT INTO cameras VALUES (7,?,?,?,?,?,?,?)',
-            ('Synthetic camera','Test room','env:FALLGUARD_RTSP_URL',1,1,
+            ('Synthetic camera','Test room','env:VISIONWARDEN_RTSP_URL',1,1,
              json.dumps({'url':'rtsp://synthetic.invalid:554/live','username':'synthetic-user'}),REFERENCE))
         con.execute('INSERT INTO cameras VALUES (11,?,?,?,?,?,?,?)',
-            ('Disabled synthetic camera','','env:FALLGUARD_RTSP_URL',0,2,None,None))
+            ('Disabled synthetic camera','','env:VISIONWARDEN_RTSP_URL',0,2,None,None))
         con.execute('CREATE TABLE fall_events(id INTEGER PRIMARY KEY,description TEXT)')
         con.execute("INSERT INTO fall_events VALUES (99,'historical-event-not-to-copy')")
         con.execute('CREATE TABLE app_settings(id INTEGER PRIMARY KEY,notification_email TEXT)')
@@ -34,7 +32,7 @@ def source_database(path):
 
 @pytest.fixture
 def prepared(tmp_path,monkeypatch):
-    import entrenar_modelo_fallguard_v3 as training
+    from investigacion import entrenar_modelo_visionwarden_v3 as training
     source=source_database(tmp_path/'installed.sqlite3')
     source_digest=hashlib.sha256(source.read_bytes()).hexdigest()
     frontend=tmp_path/'compiled'
@@ -120,7 +118,7 @@ def test_enabled_legacy_or_authenticated_urls_are_rejected(tmp_path):
 def test_environment_uses_isolated_profile_and_explicit_origin(prepared,monkeypatch):
     summary,_,_,_=prepared
     names=('VISIONWARDEN_DESKTOP','VISIONWARDEN_DATA_DIR','VISIONWARDEN_VALIDATION_PROFILE',
-        'VISIONWARDEN_UI_ORIGIN','VISIONWARDEN_LOG_MODE','FALLGUARD_PROCESS_WIDTH')
+        'VISIONWARDEN_UI_ORIGIN','VISIONWARDEN_LOG_MODE','VISIONWARDEN_PROCESS_WIDTH')
     # Track originally absent variables too: configure_environment writes them
     # directly, so deleting a missing key would not register teardown cleanup.
     for name in names:monkeypatch.setenv(name,live.os.environ.get(name,''))
@@ -130,7 +128,7 @@ def test_environment_uses_isolated_profile_and_explicit_origin(prepared,monkeypa
     assert live.os.environ['VISIONWARDEN_VALIDATION_PROFILE']==summary['profile']
     assert live.os.environ['VISIONWARDEN_UI_ORIGIN']=='http://127.0.0.1:45678'
     assert live.os.environ['VISIONWARDEN_LOG_MODE']=='diagnostic'
-    assert live.os.environ['FALLGUARD_PROCESS_WIDTH']=='960'
+    assert live.os.environ['VISIONWARDEN_PROCESS_WIDTH']=='960'
     with pytest.raises(ValueError,match='Perfil'):
         live.configure_environment(dict(summary,profile='invalid'),origin='http://127.0.0.1:45678')
 
@@ -251,7 +249,7 @@ def test_prepare_only_never_configures_api_camera_or_browser(prepared,monkeypatc
     monkeypatch.setattr(live.webbrowser,'open',lambda *a:pytest.fail('No browser in prepare-only'))
     # Track environment mutations for cleanup after the isolated preparation.
     for name in ('VISIONWARDEN_DESKTOP','VISIONWARDEN_DATA_DIR','VISIONWARDEN_VALIDATION_PROFILE',
-                 'VISIONWARDEN_UI_ORIGIN','VISIONWARDEN_LOG_MODE','FALLGUARD_PROCESS_WIDTH'):
+                 'VISIONWARDEN_UI_ORIGIN','VISIONWARDEN_LOG_MODE','VISIONWARDEN_PROCESS_WIDTH'):
         monkeypatch.setenv(name,live.os.environ.get(name,''))
     result=live.main(['--prepare-only'])
     assert result==summary and len(seeded)==1

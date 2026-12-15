@@ -9,6 +9,16 @@ import sys
 import threading
 import time
 
+WINDOW_TEXTS = {
+    'global.quitConfirmation':'¿Querés cerrar VisionWarden?',
+    'global.ok':'Aceptar',
+    'global.quit':'Cerrar',
+    'global.cancel':'Cancelar',
+    'global.saveFile':'Guardar archivo',
+    'windows.fileFilter.allFiles':'Todos los archivos',
+    'windows.fileFilter.otherFiles':'Otros tipos de archivo',
+}
+
 
 def message(text):
     ctypes.windll.user32.MessageBoxW(None,text,'VisionWarden',0x10)
@@ -47,7 +57,8 @@ def run():
         if not re.fullmatch('[a-f0-9]{32}',args.validation_profile):
             raise RuntimeError('Perfil de validación inválido')
     os.environ['VISIONWARDEN_DESKTOP']='1'
-    os.environ['FALLGUARD_PROCESS_WIDTH']='960'
+    os.environ.pop('VISIONWARDEN_FRONTEND_DIR',None)
+    os.environ['VISIONWARDEN_PROCESS_WIDTH']='960'
     if args.validation_root:
         os.environ['VISIONWARDEN_DATA_DIR']=str(Path(args.validation_root).absolute())
     else:
@@ -99,7 +110,7 @@ def run():
     webview.settings['ALLOW_DOWNLOADS']=False
     window_api=DesktopWindow()
     window=webview.create_window('VisionWarden',origin,width=1440,height=900,min_size=(1024,700),
-                                hidden=args.smoke_test,confirm_close=not args.smoke_test,js_api=window_api)
+                                hidden=args.smoke_test,confirm_close=not args.smoke_test,js_api=window_api,localization=WINDOW_TEXTS)
     window_api._window=window
     report={'ui_loaded':False,'version':app.version}
     def validate():
@@ -141,14 +152,18 @@ def run():
                 report['setup_width']=width
                 assert width<=761
                 window.evaluate_js("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Continuar sin correo').click()")
-            wait_js("document.body.innerText.includes('Live backend')")
+            wait_js("document.body.innerText.includes('Servicio local conectado')")
             report.update(ui_loaded=True,title=window.evaluate_js('document.title'),live_backend=True,
                           setup_completed=get('/api/setup/status')['completed'])
+            assert window.evaluate_js("document.documentElement.lang")=='es-AR'
+            assert window.evaluate_js("document.body.innerText.toLocaleLowerCase('es-AR').includes('resumen del sistema') && document.body.innerText.includes('Iniciar monitoreo')")
+            report['ui_language']='es-AR'
+            report['localized_screens']=['initial_setup','dashboard']
             assert report['setup_completed']
             # Reload the actual React document: the one-time setup must stay closed.
             report['phase']='reload'
             window.evaluate_js("window.__validationBeforeReload=true;location.reload()")
-            wait_js("!window.__validationBeforeReload && document.body.innerText.includes('Live backend') && document.querySelector('.fullscreen-button')!==null")
+            wait_js("!window.__validationBeforeReload && document.body.innerText.includes('Servicio local conectado') && document.querySelector('.fullscreen-button')!==null")
             assert not window.evaluate_js("Boolean(document.querySelector('.initial-setup'))")
             report['setup_persisted_after_reload']=True
             report['phase']='fullscreen'
@@ -174,10 +189,22 @@ def run():
             assert window.evaluate_js("document.querySelectorAll('#main-menu a').length")==4
             assert not window.evaluate_js("document.querySelector('#main-menu').innerText.includes('Cuenta de correo remitente')")
             assert not window.evaluate_js("Boolean(document.querySelector('#main-menu .menu-item'))")
-            window.evaluate_js("document.querySelector('#main-menu [aria-label=\"Close menu\"]').click()")
+            window.evaluate_js("document.querySelector('#main-menu [aria-label=\"Cerrar menú\"]').click()")
             report['sender_menu_entry_absent']=True
+            assert window.evaluate_js("document.body.innerText.includes('Configuración de detección') && document.body.innerText.includes('Correo electrónico destinatario')")
+            report['localized_screens'].append('detection_settings')
+            window.evaluate_js("location.hash='camera-settings'")
+            wait_js("document.body.innerText.includes('Configuración de cámaras') && document.body.innerText.includes('Tus cámaras')")
+            report['localized_screens'].append('camera_settings')
+            window.evaluate_js("location.hash='alert-history'")
+            wait_js("document.body.innerText.includes('Historial de alertas') && document.body.innerText.toLocaleLowerCase('es-AR').includes('estado físico')")
+            report['localized_screens'].append('alert_history')
+            assert window.localization['global.quitConfirmation']==WINDOW_TEXTS['global.quitConfirmation']
+            report['native_dialogs_spanish']=True
+            assert window.evaluate_js('document.documentElement.scrollWidth<=window.innerWidth+1')
+            report['layout_without_horizontal_overflow']=True
             report.update(cameras=get('/api/cameras'),monitoring=get('/api/monitor/status')['status'],
-                          smtp=get('/api/smtp/settings'),db_exists=(root/'fallguard.sqlite3').is_file())
+                          smtp=get('/api/smtp/settings'),db_exists=(root/'visionwarden.sqlite3').is_file())
             assert report['ui_loaded'] and report['cameras']==[] and report['monitoring']=='STOPPED'
             from backend.runtime import runtime
             report['phase']='models'

@@ -1,4 +1,4 @@
-#define AppVersion "0.9.0"
+#define AppVersion "0.9.1"
 #define ReleaseDir "..\dist\windows\VisionWarden"
 
 [Setup]

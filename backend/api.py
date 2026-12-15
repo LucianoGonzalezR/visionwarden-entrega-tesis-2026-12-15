@@ -12,6 +12,7 @@ import os
 import re
 import sqlite3
 from functools import wraps
+from pathlib import Path
 
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -102,7 +103,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="VisionWarden API",
-    version="0.9.0",
+    version="0.9.1",
     description=(
         "Backend local para cámaras, detección de caídas, "
         "eventos, configuración y preferencias."
@@ -911,4 +912,5 @@ async def live(websocket: WebSocket):
 
 if desktop_mode():
     from fastapi.staticfiles import StaticFiles
-    app.mount('/', StaticFiles(directory=RESOURCE_ROOT/'frontend', html=True), name='desktop-ui')
+    frontend_directory=Path(os.getenv('VISIONWARDEN_FRONTEND_DIR',str(RESOURCE_ROOT/'frontend')))
+    app.mount('/', StaticFiles(directory=frontend_directory, html=True), name='desktop-ui')

@@ -33,7 +33,7 @@ from .operation_gate import gate
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-ENGINE_MODULE = "main_fallguard_v2_multipersona_visual"
+ENGINE_MODULE = "motor_visionwarden"
 
 
 class CameraRuntime:
@@ -250,7 +250,7 @@ class CameraRuntime:
 
 
             selected_mode = os.getenv(
-                "FALLGUARD_VIDEO_MODE",
+                "VISIONWARDEN_VIDEO_MODE",
                 "skeleton",
             ).strip().lower()
 

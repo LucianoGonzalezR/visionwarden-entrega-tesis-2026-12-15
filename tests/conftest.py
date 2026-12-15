@@ -49,7 +49,7 @@ def isolate_real_camera(monkeypatch, tmp_path, request):
     if request.node.name != 'test_open_rtsp_without_optional_logging_api':
         monkeypatch.setattr(capture, 'open_rtsp', lambda url: FakeCamera())
     # No tests connect to the user's physical camera or read its credentials.
-    monkeypatch.setenv("FALLGUARD_RTSP_URL", "")
+    monkeypatch.setenv("VISIONWARDEN_RTSP_URL", "")
     monkeypatch.setenv("VISIONWARDEN_LOG_MODE", "normal")
     yield
     # Retained workers emit lifecycle logs even when stopped. Clear them while

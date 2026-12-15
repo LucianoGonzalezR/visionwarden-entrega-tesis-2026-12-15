@@ -1,0 +1,18 @@
+{
+  "version": "0.9.1",
+  "language": "es-AR",
+  "surfaces": [
+    "initial_setup",
+    "dashboard",
+    "camera_settings",
+    "camera_connection_editor",
+    "detection_settings",
+    "alert_history",
+    "menu"
+  ],
+  "browser_viewport_width": 1280,
+  "horizontal_overflow": false,
+  "profile": "isolated_empty_profile",
+  "real_camera_used": false,
+  "real_email_sent": false
+}

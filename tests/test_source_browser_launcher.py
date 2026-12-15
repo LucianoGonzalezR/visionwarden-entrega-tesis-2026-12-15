@@ -53,7 +53,7 @@ def test_missing_dependency_fails_before_starting_application(tmp_path,monkeypat
 
 def test_environment_uses_normal_desktop_credentials_and_installed_data(monkeypatch):
     tracked=('VISIONWARDEN_DESKTOP','VISIONWARDEN_DATA_DIR','VISIONWARDEN_VALIDATION_PROFILE',
-        'VISIONWARDEN_UI_ORIGIN','VISIONWARDEN_LOG_MODE','FALLGUARD_PROCESS_WIDTH')
+        'VISIONWARDEN_UI_ORIGIN','VISIONWARDEN_LOG_MODE','VISIONWARDEN_PROCESS_WIDTH')
     for name in tracked:monkeypatch.setenv(name,launcher.os.environ.get(name,''))
     monkeypatch.setenv('VISIONWARDEN_DATA_DIR','synthetic-validation-folder')
     monkeypatch.setenv('VISIONWARDEN_VALIDATION_PROFILE','a'*32)
@@ -65,10 +65,11 @@ def test_environment_uses_normal_desktop_credentials_and_installed_data(monkeypa
     assert launcher.os.environ['LOCALAPPDATA']=='synthetic-installed-data'
     assert launcher.os.environ['VISIONWARDEN_UI_ORIGIN']=='http://127.0.0.1:45678'
     assert launcher.os.environ['VISIONWARDEN_LOG_MODE']=='normal'
-    assert launcher.os.environ['FALLGUARD_PROCESS_WIDTH']=='960'
+    assert launcher.os.environ['VISIONWARDEN_PROCESS_WIDTH']=='960'
 
 
 def test_loading_backend_only_selects_static_resources_without_seeding_or_cloning(tmp_path,monkeypatch):
+    monkeypatch.setenv('VISIONWARDEN_FRONTEND_DIR','previous-ui')
     folder=assets(tmp_path/'frontend')
     original_data=tmp_path/'original.sqlite3'
     original_data.write_bytes(b'synthetic-user-data')
@@ -83,8 +84,16 @@ def test_loading_backend_only_selects_static_resources_without_seeding_or_clonin
     monkeypatch.setattr(launcher.importlib,'import_module',import_module)
     assert launcher.load_backend(folder) is app
     assert calls==['backend.app_paths','backend.api']
-    assert paths.RESOURCE_ROOT==folder.parent
+    assert paths.RESOURCE_ROOT==Path('previous-resources')
+    assert launcher.os.environ['VISIONWARDEN_FRONTEND_DIR']==str(folder)
     assert original_data.read_bytes()==b'synthetic-user-data'
+
+
+def test_local_compiled_frontend_is_selected_without_a_packaging_step(tmp_path,monkeypatch):
+    monkeypatch.setattr(launcher,'ROOT',tmp_path)
+    current=assets(tmp_path/'frontend/dist')
+    assets(tmp_path/'packaging/.build/stage/frontend')
+    assert launcher.frontend_directory()==current
 
 
 class Function:

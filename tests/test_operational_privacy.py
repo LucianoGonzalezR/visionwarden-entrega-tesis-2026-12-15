@@ -43,7 +43,7 @@ def client(tmp_path, monkeypatch):
 def engine():
     # Load the exact production formatting/metrics classes without initializing
     # MediaPipe, models or the experimental logger constructor.
-    source = Path('main_fallguard_v2_multipersona_visual.py').read_text(encoding='utf-8')
+    source = Path('motor_visionwarden.py').read_text(encoding='utf-8')
     tree = ast.parse(source)
     nodes = [node for node in tree.body if isinstance(node, ast.ClassDef) and
              node.name in {'RealtimeLogger', 'PerformanceMonitor'}]
@@ -181,7 +181,7 @@ def seed(client):
     diagnostic=logs.get_store().writer('events','f'*32,['test'])
     diagnostic.writerow({'test':'synthetic-data'}); diagnostic.close()
     foreign=logs.get_store().root/'research.csv'; foreign.write_text('preserve')
-    research=db.DB_FILE.parent/'logs_fallguard_realtime'
+    research=db.DB_FILE.parent/'logs_visionwarden_realtime'
     research.mkdir(); (research/'evidence.csv').write_text('preserve')
     return backup,foreign,research
 
@@ -297,7 +297,7 @@ def test_pending_reset_startup_blocks_capture_without_importing_legacy(tmp_path,
     with db.connection() as con:
         con.execute('DELETE FROM cameras')
         con.execute("INSERT INTO operational_state VALUES ('reset_pending','1')")
-    monkeypatch.setenv('FALLGUARD_RTSP_URL','rtsp://synthetic.invalid/live')
+    monkeypatch.setenv('VISIONWARDEN_RTSP_URL','rtsp://synthetic.invalid/live')
     called=[]
     monkeypatch.setattr(capture,'open_rtsp',lambda value:called.append(value))
     with TestClient(api.app) as client:
@@ -317,5 +317,5 @@ def test_reset_handles_enumeration_failure_without_claiming_success(client,monke
 
 def test_validated_model_bundle_unchanged():
     import joblib
-    bundle=joblib.load('modelos_fallguard/rf_v2_20261006_115336/modelo_random_forest_v2.joblib')
-    assert bundle['threshold']==.43 and len(bundle['feature_columns'])==170
+    bundle=joblib.load('models/random_forest_v3.joblib')
+    assert bundle['threshold']==.38 and len(bundle['feature_columns'])==170

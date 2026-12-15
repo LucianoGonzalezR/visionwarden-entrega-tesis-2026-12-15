@@ -14,11 +14,12 @@ from contextlib import contextmanager, closing
 from datetime import datetime
 from pathlib import Path
 from .app_paths import data_root, desktop_mode
+from .compatibilidad_datos import database_path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DB_FILE = data_root()/'fallguard.sqlite3' if desktop_mode() else Path(os.getenv(
-    "FALLGUARD_DB_PATH",
-    str(PROJECT_ROOT / "data_fallguard" / "fallguard.sqlite3"),
+DB_FILE = database_path(data_root()) if desktop_mode() else Path(os.getenv(
+    "VISIONWARDEN_DB_PATH",
+    str(PROJECT_ROOT / "data_visionwarden" / "visionwarden.sqlite3"),
 ))
 
 EVENT_STATUSES = (
@@ -86,7 +87,7 @@ def _create_tables(con):
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             location TEXT NOT NULL DEFAULT '',
-            source_url TEXT NOT NULL DEFAULT 'env:FALLGUARD_RTSP_URL',
+            source_url TEXT NOT NULL DEFAULT 'env:VISIONWARDEN_RTSP_URL',
             enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),
             position INTEGER NOT NULL UNIQUE CHECK(position BETWEEN 1 AND 4)
         )
@@ -201,7 +202,7 @@ def _migrate_legacy_database(con):
             id, name, location, source_url, enabled, position
         )
         SELECT
-            id, name, zone, 'env:FALLGUARD_RTSP_URL', enabled,
+            id, name, zone, 'env:VISIONWARDEN_RTSP_URL', enabled,
             CASE WHEN id BETWEEN 1 AND 4 THEN id ELSE 1 END
         FROM _legacy_cameras
     """)
@@ -360,7 +361,7 @@ def init_db():
                         id, name, location, source_url, enabled, position
                     ) VALUES (
                         1, 'EZVIZ H8c', 'Zona principal',
-                        'env:FALLGUARD_RTSP_URL', 1, 1
+                        'env:VISIONWARDEN_RTSP_URL', 1, 1
                     )
                 """)
 

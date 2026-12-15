@@ -36,8 +36,9 @@ def frontend_directory(override=None):
     if override is not None:
         selected=Path(override).expanduser().resolve()
     else:
+        compiled=ROOT/'frontend/dist'
         staged=ROOT/'packaging/.build/stage/frontend'
-        selected=staged if staged.exists() else ROOT/'dist/windows/VisionWarden/_internal/frontend'
+        selected=compiled if compiled.exists() else staged if staged.exists() else ROOT/'dist/windows/VisionWarden/_internal/frontend'
         selected=selected.resolve()
     if not (selected/'index.html').is_file() or not (selected/'assets').is_dir():
         raise ValueError('No se encontró una interfaz compilada completa de VisionWarden.')
@@ -61,7 +62,7 @@ def configure_environment(origin):
     os.environ.pop('VISIONWARDEN_VALIDATION_PROFILE',None)
     os.environ['VISIONWARDEN_UI_ORIGIN']=origin
     os.environ['VISIONWARDEN_LOG_MODE']='normal'
-    os.environ['FALLGUARD_PROCESS_WIDTH']='960'
+    os.environ['VISIONWARDEN_PROCESS_WIDTH']='960'
 
 
 def load_backend(frontend):
@@ -69,7 +70,7 @@ def load_backend(frontend):
     # API lifespan initializes the ordinary installation database without cloning
     # settings or replacing user data; its normal initial state has AI off.
     paths=importlib.import_module('backend.app_paths')
-    paths.RESOURCE_ROOT=Path(frontend).parent
+    os.environ['VISIONWARDEN_FRONTEND_DIR']=str(Path(frontend).resolve())
     return importlib.import_module('backend.api').app
 
 

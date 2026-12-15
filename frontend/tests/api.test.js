@@ -53,9 +53,9 @@ test('HTTP errors never expose backend exceptions or credentials',async t=>{
 });
 test('malformed JSON and unavailable backend are explicit failures',async t=>{
   const mock=mockApiFetch(t,async()=>response('<html>Error</html>'));
-  await assert.rejects(request('/api/cameras'),/invalid JSON/);
+  await assert.rejects(request('/api/cameras'),/respuesta inválida/);
   mock.mock.mockImplementation(async()=>{throw new TypeError('Failed to fetch');});
-  await assert.rejects(request('/api/cameras'),/Cannot reach the local backend/);
+  await assert.rejects(request('/api/cameras'),/No se pudo conectar con el servicio local/);
 });
 test('cancelled requests pass an aborted signal and do not leak listeners',async t=>{
   const controller=new AbortController();controller.abort();

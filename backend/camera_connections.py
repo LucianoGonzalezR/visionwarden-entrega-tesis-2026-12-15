@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from typing import Literal
 
 from . import camera_credentials as credentials
+from .compatibilidad_datos import environment_value
 
 QUICK_PATH = "/Streaming/Channels/101"
 SECRET_QUERY_KEYS = {"password", "passwd", "pwd", "token", "access_token", "secret", "authorization", "auth", "credential"}
@@ -88,7 +89,7 @@ def normalize(spec):
 def legacy_url(camera):
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
     source = (camera or {}).get("source_url") or ""
-    return os.getenv(source[4:], "").strip() if source.startswith("env:") else source.strip()
+    return environment_value(source[4:], "").strip() if source.startswith("env:") else source.strip()
 
 
 def existing_password(camera):

@@ -4,7 +4,7 @@ export const API_BASE=(import.meta.env?.VITE_API_BASE_URL||'').replace(/\/$/,'')
 function checkHost(base){
   if(!base||typeof window==='undefined')return;
   const url=new URL(base,window.location.href);
-  if(url.hostname!==window.location.hostname||url.protocol!==window.location.protocol)throw new ApiError('Use the same hostname and protocol for the frontend and local API.',null,'SESSION_HOST_MISMATCH');
+  if(url.hostname!==window.location.hostname||url.protocol!==window.location.protocol)throw new ApiError("Usá la misma dirección y el mismo protocolo para la interfaz y el servicio local.",null,'SESSION_HOST_MISMATCH');
 }
 function waitFor(promise,signal){
   if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));
@@ -34,13 +34,13 @@ export function createSessionClient({baseUrl=API_BASE,fetchImpl=(...args)=>fetch
       bootstrap=Promise.resolve().then(async()=>{
         try {
           const response=await fetchImpl(`${baseUrl}/api/session`,{method:'POST',headers:{'X-VisionWarden-Bootstrap':'1',Accept:'application/json'},credentials:'include',cache:'no-store',signal:controller.signal});
-          if(response.status!==200)throw new ApiError(response.status===403?'The local origin is not authorized. Check the frontend address.':'The local session could not be opened.',response.status,'SESSION_BOOTSTRAP_FAILED');
+          if(response.status!==200)throw new ApiError(response.status===403?"La dirección local no está autorizada. Revisá desde dónde abriste la aplicación.":"No se pudo abrir la sesión local.",response.status,'SESSION_BOOTSTRAP_FAILED');
           const body=await response.json();
-          if(typeof body?.session_token!=='string'||!body.session_token||body.session_token.length>512)throw new ApiError('The local session response is invalid.',null,'SESSION_BOOTSTRAP_FAILED');
-          if(started!==version)throw new ApiError('The session changed while connecting.',null,'SESSION_CHANGED');
+          if(typeof body?.session_token!=='string'||!body.session_token||body.session_token.length>512)throw new ApiError("La respuesta de la sesión local es inválida.",null,'SESSION_BOOTSTRAP_FAILED');
+          if(started!==version)throw new ApiError("La sesión cambió durante la conexión.",null,'SESSION_CHANGED');
           token=body.session_token;version++;publish();return token;
         } catch(error){
-          const safe=error instanceof ApiError?error:new ApiError('Cannot open the local session. Check that the backend is running.',null,'SESSION_BOOTSTRAP_FAILED');
+          const safe=error instanceof ApiError?error:new ApiError("No se pudo abrir la sesión local. Revisá que el servicio esté en ejecución.",null,'SESSION_BOOTSTRAP_FAILED');
           if(safe.status===403)blocked=safe;
           throw safe;
         } finally {clearTimeout(timer);bootstrap=null;}
@@ -56,7 +56,7 @@ export function createSessionClient({baseUrl=API_BASE,fetchImpl=(...args)=>fetch
       const response=await fetchImpl(`${baseUrl}${path}`,{...options,credentials:'include',headers:{...options.headers,'X-VisionWarden-Session':current}});
       if(response.status!==401)return response;
       await response.body?.cancel?.();
-      if(attempt===1){invalidate(current);blocked=new ApiError('The local session was rejected. Reopen the frontend from an authorized address.',401,'SESSION_REJECTED');throw blocked;}
+      if(attempt===1){invalidate(current);blocked=new ApiError("La sesión local fue rechazada. Volvé a abrir la aplicación desde una dirección autorizada.",401,'SESSION_REJECTED');throw blocked;}
       invalidate(current); // Another simultaneous 401 may already have renewed it.
     }
   }

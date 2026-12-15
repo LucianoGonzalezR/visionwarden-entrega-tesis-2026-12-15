@@ -1,29 +1,46 @@
-# VisionWarden — entrega académica 0.9.0
+# VisionWarden
 
-Fecha de congelación: 15/12/2026. Aplicación Windows con React, FastAPI, SQLite,
-MediaPipe y Random Forest v3. El nombre histórico
-`main_fallguard_v2_multipersona_visual.py` corresponde al motor actual que carga v3.
+Entrega final académica · versión 0.9.1 · interfaz en español de Argentina.
 
-## Contenido
+VisionWarden monitorea cámaras IP y detecta posibles caídas mediante MediaPipe y
+Random Forest v3. React presenta video, alertas e historial; FastAPI coordina
+capturas y detectores independientes por cámara. SQLite guarda configuración y eventos.
+Las credenciales se protegen mediante Windows y el correo remitente usa Gmail OAuth2.
 
-- `backend/`: API, captura multicámara, sesiones locales, persistencia, retención y correo.
-- `frontend/`: React/Vite, recursos públicos y pruebas.
-- Scripts `.py` de raíz: ejecución y cadena de investigación (captura, anotación,
-  preparación, entrenamiento y evaluación). Se conserva su ubicación para no romper imports.
-- `tests/`: pruebas automatizadas. Ejecutar `pytest tests`, no toda la raíz.
-- `packaging/`: constructor propio PyInstaller + Inno Setup, sin herramientas descargadas.
-- `backend/*.md`: contratos y evidencia técnica de la entrega.
+## Estructura
 
-El prototipo obsoleto `main.py`, con configuración personal embebida, se excluyó.
-Los originales de trabajo permanecen intactos; las rutas absolutas heredadas se
-hicieron relativas solamente en esta copia de entrega. El inventario externo
-registra hashes de origen/exportación. No contiene bases operativas, .env,
-contraseñas, tokens, logs reales, videos personales ni dependencias descargadas.
+- `backend/`: API local, cámaras, detección, persistencia, seguridad y notificaciones.
+- `frontend/`: interfaz React, estilos, recursos y pruebas del cliente.
+- `motor_visionwarden.py`: motor multipersona utilizado por el backend.
+- `investigacion/`: captura, anotación, procesamiento, entrenamiento y evaluación de la v3.
+- `tests/`: pruebas automatizadas del producto y de la cadena de investigación.
+- `packaging/`: construcción del ejecutable y del instalador Windows.
+- `docs/`: contratos de datos, seguridad, correo y verificación final.
+- `desktop.py`: ventana nativa y ciclo de vida de la aplicación.
+- `abrir_visionwarden.py`: ejecución de la interfaz compilada desde fuentes.
 
-## Preparar el entorno
+Se retiraron los motores experimentales, las versiones anteriores de entrenamiento,
+las pruebas manuales sueltas y las plantillas transitorias. Las pruebas automatizadas
+se conservan porque verifican el producto; no se incluyen en el instalador.
+Los respaldos de desarrollo permanecen fuera de este repositorio.
 
-Entorno validado: Windows x64 y Python 3.12; versiones científicas en los archivos
-requirements y entorno-validado.json. Desde esta raíz, en PowerShell:
+## Recursos y datos
+
+Extraer `Modelo_final_VisionWarden_v3.zip` en esta raíz: restaura
+`models/random_forest_v3.joblib` y `models/pose_landmarker_full.task`.
+No se necesita el modelo v2 para usar la aplicación ni para evaluar la v3.
+Para reproducir la evaluación, extraer también los ZIP de `Modelos/Datasets/`.
+Los videos de investigación son privados y se entregan por separado.
+
+No se incluyen .env personales, contraseñas, tokens OAuth, bases operativas,
+historial de instalaciones, dependencias descargadas ni archivos temporales.
+Las instalaciones existentes conservan sus datos y credenciales; el módulo
+`backend/compatibilidad_datos.py` reconoce los nombres internos de versiones anteriores.
+Las nuevas instalaciones usan los nombres VisionWarden.
+
+## Ejecutar desde fuentes
+
+Windows x64, Python 3.12 y Node.js. En PowerShell, desde esta raíz:
 
 ```powershell
 py -3.12 -m venv .venv
@@ -33,31 +50,16 @@ cd frontend
 npm ci
 npm run build
 cd ..
+python abrir_visionwarden.py --check-only
+python abrir_visionwarden.py
 ```
 
-Extraer `03_Modelos_resultados_y_UPFall_procesado.zip` en esta misma raíz. Restaurará
-`models/pose_landmarker_full.task`, los bundles originales RF v1/v2/v3, resultados
-y los CSV de UP-Fall realmente utilizados. Los modelos se separan del repositorio
-para conservar las evidencias originales y sus manifiestos en la entrega restringida.
-Extraer los ZIP de datasets propios en esta raíz si se quiere reevaluar o entrenar.
-
-## Ejecutar y configurar
-
-```powershell
-python abrir_visionwarden.py --frontend-dir frontend/dist --check-only
-python abrir_visionwarden.py --frontend-dir frontend/dist
-```
-
-Este lanzador usa el perfil Windows de la aplicación instalada. En un usuario
-nuevo aparece la configuración inicial; en esta PC conserva los datos existentes.
-Configurar cámaras propias desde la app y autorizar voluntariamente el remitente
-Google; el destinatario se configura por separado. La identidad pública del cliente
-OAuth incluida no contiene tokens de usuario ni cuentas autorizadas. La revisión
-de marca/permisos Google seguía pendiente al preparar esta entrega.
-
-Para abrir la ventana nativa desde fuentes: instalar requirements_desktop.txt,
-copiar/compilar los recursos mediante el constructor de packaging y usar desktop.py.
-El instalador 0.9.0 entregado separadamente permite evaluar el producto sin Python/Node.
+El lanzador usa el perfil de la aplicación instalada: no iniciar simultáneamente
+la ventana instalada y el lanzador. Para el producto terminado se recomienda el
+instalador `VisionWarden-Setup-0.9.1-x64.exe`, sin Python ni Node en el equipo destino.
+Cada instalación configura sus cámaras, el correo remitente y el destinatario.
+El cliente público de Google incluido identifica a la aplicación y no autoriza
+ninguna cuenta por sí mismo. La revisión de Google sigue siendo un trámite externo.
 
 ## Pruebas
 
@@ -65,51 +67,44 @@ El instalador 0.9.0 entregado separadamente permite evaluar el producto sin Pyth
 python -m pytest tests -q
 cd frontend
 npm test
-cd ..
 ```
 
-Las pruebas usan datos temporales y sustitutos de cámara/Google; no acreditan por sí
-solas entrega real de correo. El reporte histórico distingue 304 aprobadas + una
-omitida, 81 específicas posteriores y 105 de React; no se suman como pruebas únicas.
+Los escenarios automáticos usan datos temporales y sustitutos de cámaras/Google.
+La evidencia y el alcance de las verificaciones están en `docs/VERIFICACION-FINAL.md`.
 
-## Reproducir la comparación v2/v3
+## Evaluar el modelo final
 
-Con los tres ZIP de datos/recursos extraídos, ejecutar esta línea completa:
+Con los recursos y datasets extraídos, ejecutar la línea completa:
 
 ```powershell
-python evaluar_modelo_fallguard_v3.py --upfall-csv dataset_fallguard_ml/prep_20261004_110905/ventanas.csv --real-csv dataset_real_fallguard_v3/prepared/run_20261206_001/ventanas_real_v3.csv --baseline-model modelos_fallguard/rf_v2_20261006_115336/modelo_random_forest_v2.joblib --candidate-model modelos_fallguard/rf_v3_20261206_001/modelo_random_forest_v3.joblib --take-inventory dataset_real_fallguard_v3/prepared/run_20261206_001/resumen_tomas_v3.csv --output evaluaciones_fallguard/reproduccion_entrega
+python -m investigacion.evaluar_modelo_visionwarden_v3 --upfall-csv dataset_visionwarden_ml/prep_20261004_110905/ventanas.csv --real-csv dataset_real_visionwarden_v3/prepared/run_20261206_001/ventanas_real_v3.csv --candidate-model models/random_forest_v3.joblib --take-inventory dataset_real_visionwarden_v3/prepared/run_20261206_001/resumen_tomas_v3.csv --output evaluaciones_visionwarden/evaluacion_final
 ```
 
-El CSV real_v3 YA contiene los datos del conjunto propio original más las tomas
-nuevas: no concatenarlo otra vez con el CSV original. Se conservan los hashes de
-los CSV y modelos originales. Sus campos de procedencia pueden contener rutas de
-la PC de captura; no son credenciales. No mover TRAIN/VALIDATION/TEST ni usar TEST
-para ajustar el modelo. Para reentrenar, usar entrenar_modelo_fallguard_v3.py con
-las mismas entradas y una carpeta --output nueva; ver --help. La reevaluación
-offline no reproduce el tracking ni las reglas completas de confirmación.
+No se entrena ni se selecciona un umbral con TEST. El CSV real_v3 ya contiene
+el conjunto propio original y la ampliación: no concatenar el original otra vez.
+El evaluador conserva las comprobaciones de origen y separación de los datos.
+Las métricas offline no equivalen a una evaluación clínica ni reproducen toda la
+máquina de estados del motor en vivo. `--baseline-model` queda como comparación
+opcional para investigaciones posteriores, sin distribuir modelos anteriores.
 
-UP-Fall público: https://sites.google.com/up.edu.mx/har-up/ . Citar Martínez-Villaseñor
-et al. (2019), Sensors 19(9), 1988, DOI 10.3390/s19091988. La carpeta de entrega de
-datasets documenta la selección exacta; no se redistribuyen sus imágenes originales.
+Los comandos de captura, anotación, procesamiento y entrenamiento se consultan con
+`python -m investigacion.<modulo> --help`. Las funciones compartidas permanecen
+separadas de los comandos para mantener sus imports reproducibles.
 
-## Construir el instalador
+UP-Fall oficial: https://sites.google.com/up.edu.mx/har-up/
+Martínez-Villaseñor et al. (2019), Sensors 19(9), 1988, DOI 10.3390/s19091988.
+La entrega de datasets documenta el subconjunto exacto y conserva los archivos
+de investigación originales por hash, incluidos sus metadatos históricos.
 
-Requiere el entorno desktop, Inno Setup y el bootstrapper oficial WebView2 en las
-rutas documentadas por packaging/VisionWarden.iss. No se entregan esas herramientas
-descargadas. build_windows.ps1 acepta -FrontendPath y -PythonPath; sus valores por
-defecto en esta copia apuntan a frontend y .venv del repositorio. El constructor
-conserva la separación de programa y datos. Nunca incorporar perfiles personales.
+## Construir para Windows
 
-## Alcance de datos y evidencias
+Instalar `requirements_desktop.txt`, disponer de Inno Setup y del bootstrapper
+oficial WebView2 según `packaging/VisionWarden.iss`, y ejecutar:
 
-Los ZIP propios contienen grabaciones personales de investigación y deben compartirse
-con los evaluadores en acceso restringido. No equivalen a logs operativos de usuarios.
-Los resultados y modelos son los usados en el informe; no se recrearon métricas para
-la entrega. Consultar backend/INFORME-CAMBIOS-0.9.0-TESIS.md y los manifiestos de datos.
+```powershell
+.\packaging\build_windows.ps1 -FrontendPath .\frontend -PythonPath .\.venv\Scripts\python.exe
+```
 
-## Ajuste de herramientas en la copia académica
-
-Vite de desarrollo se actualizó de 6.4.4 a 6.4.5 para corregir
-GHSA-8g5g-mxqh-grgj. package-lock.json fija la revisión. La app original y el
-instalador 0.9.0 no fueron modificados; el instalador sirve archivos estáticos,
-no ejecuta el servidor de desarrollo Vite. Se repitieron pruebas y build React.
+El constructor usa una lista explícita de recursos, incorpora solamente la v3
+y audita que el producto no incluya datasets, bases, credenciales ni pruebas.
+Conserva el AppId de Windows para actualizar instalaciones existentes.

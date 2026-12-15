@@ -3,7 +3,7 @@ const analysisStates=['STARTING','RUNNING','ERROR','STOPPING','STOPPED','DISABLE
 const count=value=>Number.isInteger(value)&&value>=0?value:null;
 export function normalizeWorkers(rows) {
   return rows.map(row=>{
-    if(!Number.isInteger(row.camera_id)||row.camera_id<1)throw new Error('Unexpected camera worker identity.');
+    if(!Number.isInteger(row.camera_id)||row.camera_id<1)throw new Error("La identificación del proceso de cámara es inesperada.");
     const sessionId=typeof row.session_id==='string'?row.session_id:null;
     const status=analysisStates.includes(row.status)?row.status:'UNKNOWN';
     const observationAvailable=row.observation_available===true&&status==='RUNNING';

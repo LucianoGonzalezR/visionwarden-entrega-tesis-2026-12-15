@@ -98,7 +98,7 @@ def test_factory_reset_clears_sender_and_vault(client):
 
 def test_desktop_does_not_fall_back_to_development_env(client,monkeypatch):
     monkeypatch.setenv('VISIONWARDEN_DESKTOP','1')
-    monkeypatch.setenv('FALLGUARD_SMTP_PASSWORD','development-secret')
+    monkeypatch.setenv('VISIONWARDEN_SMTP_PASSWORD','development-secret')
     with pytest.raises(RuntimeError):smtp.sending_config()
     assert not client.get('/api/smtp/settings').json()['configured']
 

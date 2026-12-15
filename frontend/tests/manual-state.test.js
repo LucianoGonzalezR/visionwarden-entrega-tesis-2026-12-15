@@ -14,7 +14,7 @@ test('manual state selector activates only when Python declares the contract',as
 test('manual changes are persisted separately from recognition, with confirmed physical state',async t=>{
   let calls=0;mockApiFetch(t,async(url,options)=>{calls++;assert.equal(url,'/api/events/7/status');assert.equal(options.method,'PATCH');assert.deepEqual(JSON.parse(options.body),{status:'RECOVERED'});return {ok:true,status:200,json:async()=>({id:7,camera_id:1,detected_at:'2026-10-09T12:00:00-03:00',status:'RECOVERED',status_source:'MANUAL',status_updated_at:'2026-10-09T12:03:00-03:00',acknowledged_at:null})};});
   const result=await changeEventStatus(7,'RECOVERED');assert.equal(result.status,'RECOVERED');assert.equal(result.statusSource,'MANUAL');assert.equal(result.acknowledgedAt,null);
-  await assert.rejects(changeEventStatus(7,'RESOLVED'),/Unsupported event state/);assert.equal(calls,1);
+  await assert.rejects(changeEventStatus(7,'RESOLVED'),/estado del evento no es válido/);assert.equal(calls,1);
 });
 test('exactly four final states determine active camera warnings',()=>{
   assert.deepEqual(eventStateValues,['FALL_DETECTED','RECOVERED','ASSISTED','UNKNOWN']);
@@ -32,7 +32,7 @@ test('pose preference changes only visual preferences and requires read-back con
 });
 test('unsupported preference is not reported as saved when FastAPI ignores the new field',async t=>{
   mockApiFetch(t,async()=>({ok:true,status:200,json:async()=>({only_alerts:false,last_cleared_event_id:0})}));
-  await assert.rejects(savePosePreference(false),/did not confirm/);
+  await assert.rejects(savePosePreference(false),/no confirmó/);
 });
 test('failed manual update does not invent a saved state',async t=>{
   mockApiFetch(t,async()=>({ok:false,status:422}));

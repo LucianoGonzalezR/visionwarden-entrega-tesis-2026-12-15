@@ -125,14 +125,14 @@ def test_anonymous_camera(client, vault):
 
 
 def test_legacy_read_and_voluntary_migration(client, monkeypatch, vault):
-    monkeypatch.setenv("FALLGUARD_RTSP_URL", "rtsp://viewer:legacy%40secret@camera.local:554/Streaming/Channels/101")
+    monkeypatch.setenv("VISIONWARDEN_RTSP_URL", "rtsp://viewer:legacy%40secret@camera.local:554/Streaming/Channels/101")
     monkeypatch.setattr(capture.capture_service, "sync_from_database", lambda: None)
     response = client.get("/api/cameras/1")
     assert response.json()["connection"]["type"] == "legacy"
     assert "legacy%40secret" not in response.text and "legacy@secret" not in response.text
-    assert db.get_camera(1)["source_url"] == "env:FALLGUARD_RTSP_URL"
+    assert db.get_camera(1)["source_url"] == "env:VISIONWARDEN_RTSP_URL"
     client.patch("/api/cameras/1", json={"location": "New"})
-    assert db.get_camera(1)["source_url"] == "env:FALLGUARD_RTSP_URL"
+    assert db.get_camera(1)["source_url"] == "env:VISIONWARDEN_RTSP_URL"
     response = client.patch("/api/cameras/1", json={"connection": spec()})
     assert response.status_code == 200
     assert connections.existing_password(db.get_camera(1)) == "legacy@secret"
@@ -279,7 +279,7 @@ def test_schema_upgrade_idempotent_preserves_data(tmp_path, monkeypatch):
     assert db.get_event(event["id"])["status_source"] == "MANUAL"
     assert db.get_settings()["notification_email"] == "test@example.org"
     assert db.get_preferences()["show_keypoints"] is False
-    assert db.get_camera(1)["source_url"] == "env:FALLGUARD_RTSP_URL"
+    assert db.get_camera(1)["source_url"] == "env:VISIONWARDEN_RTSP_URL"
 
 
 @pytest.mark.parametrize("opened,has_frame,connected,error", [(True, True, True, None),

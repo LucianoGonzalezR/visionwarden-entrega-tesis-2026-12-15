@@ -104,14 +104,14 @@ export default function useVisionWarden() {
 
           setData(previous=>({...previous,monitor,...(history.events?{events:reconcileLiveWindow(previous.events,history.events,mergeEvents)}:{}),summary:payload.summary,online:true}));
           setError(history.error);
-        } catch {setError('A live update could not be read. Checking the backend periodically.');if(allowFallback())refresh();}
+        } catch {setError("No se pudo leer una actualización en vivo. Se seguirá consultando el servicio local.");if(allowFallback())refresh();}
       };
       socket.onclose=event=>{if(disposed||maintenanceLock.current)return;setSocketConnected(false);setData(previous=>({...previous,monitor:previous.monitor?{...previous.monitor,cameras:(previous.monitor.cameras||[]).map(worker=>({...worker,observationAvailable:false,peopleDetected:null,tracks:[]}))}:null}));
         if(event.code===1008){
-          if(!wsPolicy.current.take()){setError('WebSocket authorization failed. Check the authorized frontend origin.');return;}
+          if(!wsPolicy.current.take()){setError("Falló la autorización de las actualizaciones en vivo. Revisá la dirección autorizada de la aplicación.");return;}
           renewSession(controller.signal).catch(error=>{if(!disposed&&!maintenanceLock.current)setError(error.message);});return;
         }
-        if(attempt>=5){setError('Live updates could not reconnect. Check the local address and cookies, then use Refresh Cameras.');return;}
+        if(attempt>=5){setError("No se pudieron reconectar las actualizaciones en vivo. Revisá la conexión local y seleccioná Actualizar cámaras.");return;}
         reconnectTimer=setTimeout(connect,Math.min(30000,1000*2**attempt++));
       };
       socket.onerror=()=>socket.close();
@@ -123,7 +123,7 @@ export default function useVisionWarden() {
   useEffect(()=>()=>{mutationController.current?.abort();resetController.current?.abort();checkController.current?.abort();},[]);
   async function mutate(action) {
     if(maintenanceLock.current)throw new Error('Las acciones están bloqueadas durante el restablecimiento de datos operativos.');
-    if(mutation.current) throw new Error('Another change is still being saved.');
+    if(mutation.current) throw new Error("Todavía se está guardando otro cambio.");
     mutation.current=true;setBusy(true);setError('');
     const controller=new AbortController();mutationController.current=controller;
     try {const result=await action(controller.signal);await sync.current();return result;}
@@ -178,19 +178,19 @@ export default function useVisionWarden() {
     start:()=>mutate(api.startMonitor),stop:()=>mutate(api.stopMonitor),
     acknowledge:id=>eventAction(id,signal=>api.acknowledgeEvent(id,signal)),
     changeStatus:(id,state)=>{
-      if(!data.capabilities.manualStatus)return Promise.reject(new Error('Manual state changes require a backend update.'));
+      if(!data.capabilities.manualStatus)return Promise.reject(new Error("Los cambios manuales de estado requieren actualizar el servicio local."));
       return eventAction(id,async signal=>{const updated=await api.changeEventStatus(id,state,signal);if(mounted.current)setData(previous=>({...previous,events:mergeEvents(previous.events,[updated])}));return updated;});
     },
     showSkeleton:value=>{
-      if(!data.capabilities.poseSkeleton)return Promise.reject(new Error('Skeleton visibility requires a backend update.'));
+      if(!data.capabilities.poseSkeleton)return Promise.reject(new Error("La visualización del esqueleto requiere actualizar el servicio local."));
       return mutate(async signal=>{const preferences=await api.savePosePreference(value,signal);if(mounted.current)setData(previous=>({...previous,preferences:{...previous.preferences,...preferences}}));return preferences;});
     },
     clear:()=>mutate(api.clearQuickView),
     onlyAlerts:value=>mutate(signal=>api.savePreferences({only_alerts:value},signal)),
     saveEmail:value=>mutate(signal=>api.saveSettings({notification_email:value},signal)),
     saveDetection:changes=>{
-      if(changes.notification_email!==undefined&&!validNotificationEmail(changes.notification_email))return Promise.reject(new Error('Enter a valid email address, e.g. name@example.com.'));
-      if(changes.show_keypoints!==undefined&&!data.capabilities.poseSkeleton)return Promise.reject(new Error('Skeleton visibility requires a backend update.'));
+      if(changes.notification_email!==undefined&&!validNotificationEmail(changes.notification_email))return Promise.reject(new Error("Ingresá un correo electrónico válido, por ejemplo nombre@ejemplo.com."));
+      if(changes.show_keypoints!==undefined&&!data.capabilities.poseSkeleton)return Promise.reject(new Error("La visualización del esqueleto requiere actualizar el servicio local."));
       return mutate(async signal=>{
         let emailSaved=false;
         try {
@@ -198,7 +198,7 @@ export default function useVisionWarden() {
             const email=changes.notification_email.trim();
             await api.saveSettings({notification_email:email},signal);
             const settings=await api.request('/api/settings',{signal});
-            if(settings.notification_email!==email)throw new Error('The backend did not confirm the email setting.');
+            if(settings.notification_email!==email)throw new Error("El servicio local no confirmó la configuración de correo.");
             emailSaved=true;
             if(mounted.current)setData(previous=>({...previous,settings}));
           }
@@ -207,13 +207,13 @@ export default function useVisionWarden() {
             if(mounted.current)setData(previous=>({...previous,preferences:{...previous.preferences,...preferences}}));
           }
         } catch(error) {
-          if(emailSaved)throw new Error('Email saved, but the skeleton preference could not be saved. Please retry.');
+          if(emailSaved)throw new Error("Se guardó el correo, pero no la preferencia del esqueleto. Volvé a intentarlo.");
           throw error;
         }
       });
     },
     create:async body=>{
-      if(cameraChangeNeedsStop(data.monitor,null,body,'create'))throw new Error('Stop global AI before adding an enabled camera. You can add it disabled.');
+      if(cameraChangeNeedsStop(data.monitor,null,body,'create'))throw new Error("Detené la IA global antes de agregar una cámara habilitada. Podés agregarla deshabilitada.");
       cameraGeneration.current++;
       cameraReconnect.current?.cancel();
       const result=await mutate(signal=>api.createCamera(body,signal));
@@ -221,12 +221,12 @@ export default function useVisionWarden() {
       return result;
     },
     update:async(id,body)=>{
-      if(cameraChangeNeedsStop(data.monitor,data.cameras.find(camera=>camera.id===id),body,'update'))throw new Error('Stop global AI before changing connection or camera enablement.');
+      if(cameraChangeNeedsStop(data.monitor,data.cameras.find(camera=>camera.id===id),body,'update'))throw new Error("Detené la IA global antes de cambiar la conexión o habilitación de una cámara.");
       cameraGeneration.current++;
       cameraReconnect.current?.cancel();
       const result=await mutate(signal=>api.updateCamera(id,body,signal));
       if(mounted.current&&(body.enabled===true||body.connection)&&body.enabled!==false)cameraReconnect.current?.start(id);
       return result;
     },
-    remove:id=>{if(cameraChangeNeedsStop(data.monitor,data.cameras.find(camera=>camera.id===id),{},'delete'))return Promise.reject(new Error('Stop global AI before deleting an enabled camera.'));cameraGeneration.current++;cameraReconnect.current?.cancel();return mutate(signal=>api.deleteCamera(id,signal));}};
+    remove:id=>{if(cameraChangeNeedsStop(data.monitor,data.cameras.find(camera=>camera.id===id),{},'delete'))return Promise.reject(new Error("Detené la IA global antes de eliminar una cámara habilitada."));cameraGeneration.current++;cameraReconnect.current?.cancel();return mutate(signal=>api.deleteCamera(id,signal));}};
 }

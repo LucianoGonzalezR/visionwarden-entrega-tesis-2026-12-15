@@ -12,11 +12,11 @@ BACKEND=('__init__.py','api.py','app_paths.py','database.py','camera_connections
          'camera_credentials.py','camera_service.py','capture.py','notifications.py',
          'operation_gate.py','operational_logs.py','operational_reset.py','event_retention.py',
          'rtsp_probe.py','runtime.py','runtime_logging.py','session_security.py','smtp_settings.py',
-         'gmail_oauth.py','mail_sender.py')
-MODELS=('models/pose_landmarker_full.task','modelos_fallguard/rf_v3_20261206_001/modelo_random_forest_v3.joblib')
-FORBIDDEN={'.env','credentials.json','client_secrets.json','fallguard.sqlite3','node_modules','backups',
-           'dataset_fallguard_ml','dataset_fallguard_raw','dataset_real_fallguard','logs_fallguard_realtime',
-           'data_fallguard','tests','evaluaciones_fallguard','resultados_upfall','dataset_real_fallguard_v3'}
+         'gmail_oauth.py','mail_sender.py','compatibilidad_datos.py')
+MODELS=('models/pose_landmarker_full.task','models/random_forest_v3.joblib')
+FORBIDDEN={'.env','credentials.json','client_secrets.json','visionwarden.sqlite3','node_modules','backups',
+           'dataset_visionwarden_ml','dataset_visionwarden_raw','dataset_real_visionwarden','logs_visionwarden_realtime',
+           'data_visionwarden','tests','evaluaciones_visionwarden','resultados_upfall','dataset_real_visionwarden_v3'}
 
 
 def digest(path):
@@ -107,11 +107,12 @@ def prepare(frontend):
         else:shutil.copy2(source,dest)
     # Preserve every detector rule while removing the experimental .env loader
     # from the release copy only. The research source remains unchanged.
-    source=ROOT/'main_fallguard_v2_multipersona_visual.py'
+    source=ROOT/'motor_visionwarden.py'
     text=source.read_text(encoding='utf-8')
     assert 'load_dotenv(BASE_DIR / ".env")' in text
     text=text.replace('load_dotenv(BASE_DIR / ".env")','# Release: credentials are configured in the app, not .env.')
     (STAGE/source.name).write_text(text,encoding='utf-8')
+    shutil.copystat(source,STAGE/source.name)
     shutil.copy2(ROOT/'packaging/probe_entry.py',STAGE/'probe_entry.py')
     for source in frontend.rglob('*'):
         if source.is_file():

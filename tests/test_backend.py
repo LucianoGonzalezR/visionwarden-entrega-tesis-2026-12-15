@@ -10,7 +10,7 @@ from backend.api import app
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(db, 'DB_FILE', tmp_path / 'fallguard.sqlite3')
+    monkeypatch.setattr(db, 'DB_FILE', tmp_path / 'visionwarden.sqlite3')
     with TestClient(app) as test_client:
         yield test_client
 
@@ -22,7 +22,7 @@ def test_schema_and_cameras(client):
     assert not {'users','roles','_legacy_cameras','_legacy_fall_events'} & names
     cameras=client.get('/api/cameras').json()
     assert len(cameras)==1 and cameras[0]['enabled']==1
-    assert cameras[0]['source_url']=='env:FALLGUARD_RTSP_URL'
+    assert cameras[0]['source_url']=='env:VISIONWARDEN_RTSP_URL'
     changed=client.patch('/api/cameras/1', json={'name':'Habitación','location':'Dormitorio'}).json()
     assert (changed['name'],changed['location']) == ('Habitación','Dormitorio')
     new=client.post('/api/cameras',json={'name':'Pasillo','location':'Entrada',
@@ -63,14 +63,14 @@ def test_settings_preferences_and_summary(client):
 
 
 def test_upgrade_preserves_legacy_event(tmp_path,monkeypatch):
-    file=tmp_path / 'fallguard.sqlite3'
+    file=tmp_path / 'visionwarden.sqlite3'
     monkeypatch.setattr(db,'DB_FILE',file)
     con=sqlite3.connect(file)
     con.executescript('''
       CREATE TABLE cameras(id INTEGER PRIMARY KEY,name TEXT,zone TEXT,enabled INTEGER,rtsp_env_var TEXT,created_at TEXT,updated_at TEXT);
       CREATE TABLE fall_events(id INTEGER PRIMARY KEY,camera_id INTEGER,session_id TEXT,track_id INTEGER,engine_event_id INTEGER,status TEXT,detected_at TEXT,resolved_at TEXT,event_elapsed_s REAL,initial_probability REAL,last_probability REAL,note TEXT,updated_at TEXT);
       CREATE TABLE app_settings(key TEXT PRIMARY KEY,value TEXT,updated_at TEXT);
-      INSERT INTO cameras VALUES(1,'EZVIZ H8c','Habitacion',1,'FALLGUARD_RTSP_URL','a','a');
+      INSERT INTO cameras VALUES(1,'EZVIZ H8c','Habitacion',1,'VISIONWARDEN_RTSP_URL','a','a');
       INSERT INTO fall_events VALUES(1,1,'test',20,1,'RECOVERED','2026-10-08T21:30:57-03:00','2026-10-08T21:31:02-03:00',5.891,0.9467,0.06,'','2026-10-08T21:31:02-03:00');
       INSERT INTO app_settings VALUES('app_mode','domestic','a');
     ''')

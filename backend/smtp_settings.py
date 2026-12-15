@@ -92,7 +92,7 @@ def cleanup():
 def public():
     config=row()
     legacy=config['mode']=='LEGACY' and not desktop_mode()
-    ready=bool(os.getenv('FALLGUARD_SMTP_HOST') and os.getenv('FALLGUARD_SMTP_USER') and os.getenv('FALLGUARD_SMTP_PASSWORD')) if legacy else config['mode']=='SMTP' and bool(config['credential_ref'])
+    ready=bool(os.getenv('VISIONWARDEN_SMTP_HOST') and os.getenv('VISIONWARDEN_SMTP_USER') and os.getenv('VISIONWARDEN_SMTP_PASSWORD')) if legacy else config['mode']=='SMTP' and bool(config['credential_ref'])
     return dict(mode=config['mode'],host=config['host'],port=config['port'],username=config['username'],
                 sender_email=config['sender_email'],password_configured=bool(ready),configured=bool(ready),security='STARTTLS')
 
@@ -153,6 +153,6 @@ def sending_config():
         if not password:raise RuntimeError('Configurá la contraseña de aplicación del remitente')
         return config['host'],config['port'],config['username'],password,config['sender_email']
     if config['mode']=='LEGACY' and not desktop_mode():
-        host=os.getenv('FALLGUARD_SMTP_HOST','').strip();user=os.getenv('FALLGUARD_SMTP_USER','').strip()
-        return host,int(os.getenv('FALLGUARD_SMTP_PORT','587')),user,os.getenv('FALLGUARD_SMTP_PASSWORD',''),os.getenv('FALLGUARD_SMTP_FROM',user).strip()
+        host=os.getenv('VISIONWARDEN_SMTP_HOST','').strip();user=os.getenv('VISIONWARDEN_SMTP_USER','').strip()
+        return host,int(os.getenv('VISIONWARDEN_SMTP_PORT','587')),user,os.getenv('VISIONWARDEN_SMTP_PASSWORD',''),os.getenv('VISIONWARDEN_SMTP_FROM',user).strip()
     raise RuntimeError('Configurá una cuenta remitente para habilitar el correo')

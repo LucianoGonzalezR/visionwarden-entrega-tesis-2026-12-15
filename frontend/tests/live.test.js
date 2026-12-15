@@ -19,7 +19,7 @@ test('WebSocket updates deduplicate records and keep older HTTP history',()=>{
   assert.deepEqual(next.map(e=>e.id),[3,2,1]);assert.equal(next[1].status,'RECOVERED');assert.equal(mergeEvents(next,normalizeEvents([{...row,id:3}])).length,3);
 });
 test('independent preview is explicitly declared, not inferred from enabled or stale detector metrics',()=>{
-  const c={id:1,position:1,name:'Camera',location:'Room',enabled:1,stream_supported:true,runtime_status:'STOPPED'};
+  const c={id:1,position:1,name:"Cámara",location:'Room',enabled:1,stream_supported:true,runtime_status:'STOPPED'};
   assert.equal(normalizeCameras([c])[0].independentVideo,false);
   const [preview]=normalizeCameras([{...c,video_available:true}]);assert.equal(preview.independentVideo,true);assert.equal(preview.videoAvailable,true);
 });

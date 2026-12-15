@@ -17,15 +17,15 @@ export async function request(path, { method = 'GET', signal, body, timeoutMs = 
   try {
     const response = await authorizedFetch(path, { method, signal: controller.signal, cache: 'no-store', headers: { Accept: 'application/json', ...(body === undefined ? {} : {'Content-Type':'application/json'}) }, ...(body === undefined ? {} : {body:JSON.stringify(body)}) });
     // Do not expose backend exception text or camera credentials in the UI.
-    if (!response.ok&&!acceptedStatuses.includes(response.status)) throw new ApiError(`Backend request failed (HTTP ${response.status}).`, response.status);
+    if (!response.ok&&!acceptedStatuses.includes(response.status)) throw new ApiError(`La solicitud al servicio local falló (HTTP ${response.status}).`, response.status);
     if (response.status === 204) return null;
     try { const result=await response.json();return returnResponse?{status:response.status,body:result}:result; }
-    catch { throw new ApiError('The backend returned invalid JSON.'); }
+    catch { throw new ApiError("El servicio local devolvió una respuesta inválida."); }
   } catch (error) {
     if (signal?.aborted) throw error;
-    if (timedOut) throw new ApiError('The request timed out.',null,'TIMEOUT');
+    if (timedOut) throw new ApiError("Se agotó el tiempo de espera de la solicitud.",null,'TIMEOUT');
     if (error instanceof ApiError) throw error;
-    throw new ApiError('Cannot reach the local backend. Check that FastAPI is running.',null,'CONNECTION_LOST');
+    throw new ApiError("No se pudo conectar con el servicio local. Volvé a abrir VisionWarden.",null,'CONNECTION_LOST');
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', abort);
@@ -33,11 +33,11 @@ export async function request(path, { method = 'GET', signal, body, timeoutMs = 
 }
 
 export function normalizeCameras(payload) {
-  if (!Array.isArray(payload)) throw new ApiError('Unexpected /api/cameras response: an array is required.');
+  if (!Array.isArray(payload)) throw new ApiError("La respuesta de cámaras tiene un formato inesperado.");
   const positions = new Set();
   return payload.map(camera => {
     if (!Number.isInteger(camera.id) || camera.id < 1 || !Number.isInteger(camera.position) || camera.position < 1 || camera.position > 4 || positions.has(camera.position) || typeof camera.name !== 'string' || typeof camera.location !== 'string' || ![true,false,0,1].includes(camera.enabled) || typeof camera.stream_supported !== 'boolean' || typeof camera.runtime_status !== 'string') {
-      throw new ApiError('Unexpected camera fields in /api/cameras.');
+      throw new ApiError("Los datos recibidos de las cámaras son inesperados.");
     }
     positions.add(camera.position);
     // Whitelist public fields. Never keep source_url/RTSP credentials in React state.
@@ -49,7 +49,7 @@ const monitorStates = ['STOPPED', 'STARTING', 'RUNNING', 'STOPPING', 'ERROR'];
 export function normalizeMonitor(payload) {
   const multi=Array.isArray(payload?.cameras);
   if (!payload || !monitorStates.includes(payload.status) || (!multi&&!(Number.isInteger(payload.camera_id) || (payload.camera_id===null&&['STOPPED','ERROR'].includes(payload.status)))) || ((!multi||payload.frame_seq!==undefined)&&(!Number.isInteger(payload.frame_seq)||payload.frame_seq<0)) || !(payload.session_id===undefined||payload.session_id === null || typeof payload.session_id === 'string')) {
-    throw new ApiError('Unexpected /api/monitor/status response.');
+    throw new ApiError("La respuesta del estado de monitoreo es inesperada.");
   }
   const cameras=multi?normalizeWorkers(payload.cameras):[];
   return { status: payload.status,monitoringEnabled:typeof payload.monitoring_enabled==='boolean'?payload.monitoring_enabled:['RUNNING','STARTING','ERROR'].includes(payload.status),cameras,runningCameras:Number.isInteger(payload.running_cameras)?payload.running_cameras:cameras.filter(row=>row.status==='RUNNING').length,failedCameras:Math.max(Number.isInteger(payload.failed_cameras)?payload.failed_cameras:0,cameras.filter(row=>row.status==='ERROR').length), cameraId: payload.camera_id??null, sessionId: payload.session_id??null, frameSeq: payload.frame_seq??0, hasError: Boolean(payload.error), rtspStatus: payload.metrics?.rtsp_status ?? null, frameAgeMs: payload.metrics?.decoded_frame_age_ms ?? null };
@@ -75,10 +75,10 @@ export async function probeCameraSnapshot(id,signal) {
 }
 export const liveSocketUrl = () => { const url = new URL(`${baseUrl}/ws/live`, window.location.href); url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'; return url.href; };
 export function normalizeEvents(payload) {
-  if (!Array.isArray(payload)) throw new ApiError('Unexpected events response.');
+  if (!Array.isArray(payload)) throw new ApiError("La respuesta de eventos es inesperada.");
   return payload.map(row => {
     const status=normalizeEventState(row.status);
-    if (!Number.isInteger(row.id) || !(row.camera_id===null||Number.isInteger(row.camera_id)) || !eventStateValues.includes(status) || !Number.isFinite(Date.parse(row.detected_at))) throw new ApiError('Unexpected fall event fields.');
+    if (!Number.isInteger(row.id) || !(row.camera_id===null||Number.isInteger(row.camera_id)) || !eventStateValues.includes(status) || !Number.isFinite(Date.parse(row.detected_at))) throw new ApiError("Los datos recibidos del evento son inesperados.");
     return {id:row.id,cameraId:row.camera_id,detectedAt:row.detected_at,status,statusSource:row.status_source || null,statusUpdatedAt:row.status_updated_at || null,confidence:typeof row.confidence === 'number' ? row.confidence*100 : null,acknowledgedAt:row.acknowledged_at || null,resolvedAt:row.resolved_at || null,duration:row.duration_seconds ?? null};
   });
 }
@@ -86,22 +86,22 @@ export const getEvents = async signal => normalizeEvents(await request('/api/eve
 // A history problem is not proof that the camera configuration backend is offline.
 export function eventSnapshot(payload) {
   try {return {events:normalizeEvents(payload),error:''};}
-  catch {return {events:null,error:'Event history could not be read. Camera settings are still available.'};}
+  catch {return {events:null,error:"No se pudo leer el historial. La configuración de cámaras sigue disponible."};}
 }
 export async function getEventSnapshot(signal) {
   try {return eventSnapshot(await request('/api/events?limit=1000',{signal}));}
-  catch(error) {if(signal?.aborted)throw error;return {events:null,error:'Event history could not be loaded. Camera settings are still available.'};}
+  catch(error) {if(signal?.aborted)throw error;return {events:null,error:"No se pudo cargar el historial. La configuración de cámaras sigue disponible."};}
 }
 export const getOverview = signal => request('/api/overview',{signal});
 export const acknowledgeEvent = (id,signal) => request(`/api/events/${id}/acknowledge`,{method:'POST',signal});
 export async function getEventDetail(id,signal) {
   const event=normalizeEvents([await request(`/api/events/${id}`,{signal})])[0];
-  if(event.id!==id)throw new ApiError('The backend returned a different case.');
+  if(event.id!==id)throw new ApiError("El servicio local devolvió un caso diferente.");
   return event;
 }
 export async function resolveEvent(id,signal) {
   const result=await request(`/api/events/${id}/resolve`,{method:'POST',signal});
-  if(result?.id!==id||!Number.isFinite(Date.parse(result.resolved_at)))throw new ApiError('The backend did not confirm case closure.');
+  if(result?.id!==id||!Number.isFinite(Date.parse(result.resolved_at)))throw new ApiError("El servicio local no confirmó el cierre del caso.");
   return normalizeEvents([result])[0];
 }
 export async function getRetention(signal) {
@@ -124,16 +124,16 @@ export async function getCapabilities(signal) {
   } catch(error) {if(signal?.aborted)throw error;return {manualStatus:false,poseSkeleton:false};}
 }
 export async function changeEventStatus(id,status,signal) {
-  if(!eventStateValues.includes(status))throw new ApiError('Unsupported event state.');
+  if(!eventStateValues.includes(status))throw new ApiError("El estado del evento no es válido.");
   const result=await request(`/api/events/${id}/status`,{method:'PATCH',body:{status},signal});
-  if(result?.id!==id||result?.status!==status||result?.status_source!=='MANUAL'||!Number.isFinite(Date.parse(result.status_updated_at)))throw new ApiError('The backend did not confirm the manual state change.');
+  if(result?.id!==id||result?.status!==status||result?.status_source!=='MANUAL'||!Number.isFinite(Date.parse(result.status_updated_at)))throw new ApiError("El servicio local no confirmó el cambio manual de estado.");
   return normalizeEvents([result])[0];
 }
 export const getPreferences=signal=>request('/api/preferences',{signal});
 export async function savePosePreference(value,signal) {
   await savePreferences({show_keypoints:value},signal);
   const preferences=await getPreferences(signal);
-  if(preferences.show_keypoints!==value)throw new ApiError('The backend did not confirm the skeleton preference.');
+  if(preferences.show_keypoints!==value)throw new ApiError("El servicio local no confirmó la preferencia del esqueleto.");
   return preferences;
 }
 export const savePreferences = (body,signal) => request('/api/preferences',{method:'PATCH',body,signal});
@@ -144,7 +144,7 @@ async function cameraWrite(path,method,body,signal) {
   const result=await request(path,{method,body,signal});
   if(body.connection) {
     const detail=result&&publicCameraDetail(result);
-    if(!detail||!Number.isInteger(detail.id)||!confirmsConnection(detail,body.connection))throw new ApiError('The backend did not confirm the saved connection. Reload camera settings before retrying.');
+    if(!detail||!Number.isInteger(detail.id)||!confirmsConnection(detail,body.connection))throw new ApiError("El servicio local no confirmó la conexión guardada. Actualizá la configuración de cámaras antes de reintentar.");
     return detail;
   }
   return result?publicCameraDetail(result):result;
@@ -154,5 +154,5 @@ export const updateCamera = (id,body,signal) => cameraWrite(`/api/cameras/${id}`
 export const deleteCamera = (id,signal) => request(`/api/cameras/${id}`,{method:'DELETE',signal});
 
 export function cameraSlots(cameras) {
-  return Array.from({length: 4}, (_, index) => cameras.find(camera => camera.position === index + 1) || { id: `empty-${index + 1}`, position:index + 1, name:`Camera ${index + 1}`, location:'Not configured', enabled:false, configured:false, streamSupported:false });
+  return Array.from({length: 4}, (_, index) => cameras.find(camera => camera.position === index + 1) || { id: `empty-${index + 1}`, position:index + 1, name:`Cámara ${index + 1}`, location:"Sin configurar", enabled:false, configured:false, streamSupported:false });
 }

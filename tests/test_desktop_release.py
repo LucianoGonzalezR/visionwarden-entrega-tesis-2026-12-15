@@ -46,12 +46,12 @@ def test_release_rejects_untrusted_desktop_client_endpoints(tmp_path,field,value
 
 
 def test_release_rejects_private_and_research_files(tmp_path):
-    for name in ('.env','fallguard.sqlite3','credentials.json','client_secrets.json','events.csv'):
+    for name in ('.env','visionwarden.sqlite3','credentials.json','client_secrets.json','events.csv'):
         file=tmp_path/name;file.write_text('synthetic')
         with pytest.raises(RuntimeError):helpers.audit(tmp_path)
         file.unlink()
-    (tmp_path/'dataset_fallguard_ml').mkdir()
-    (tmp_path/'dataset_fallguard_ml/data.json').write_text('{}')
+    (tmp_path/'dataset_visionwarden_ml').mkdir()
+    (tmp_path/'dataset_visionwarden_ml/data.json').write_text('{}')
     with pytest.raises(RuntimeError):helpers.audit(tmp_path)
 
 
@@ -66,7 +66,7 @@ def test_release_audit_hashes_inputs_and_rejects_extra_models(tmp_path):
 def test_runtime_default_and_release_model_are_the_same_selected_v3(tmp_path):
     import importlib
     import joblib
-    engine=importlib.import_module('main_fallguard_v2_multipersona_visual')
+    engine=importlib.import_module('motor_visionwarden')
     relative=engine.CLASSIFIER_PATH.relative_to(ROOT).as_posix()
     assert relative in helpers.MODELS
     bundle=joblib.load(engine.CLASSIFIER_PATH)
@@ -78,7 +78,7 @@ def test_runtime_default_and_release_model_are_the_same_selected_v3(tmp_path):
     selected.parent.mkdir(parents=True)
     selected.write_bytes(b'synthetic-model-content')
     assert helpers.audit(tmp_path)[0]['path']==relative
-    previous=tmp_path/'modelos_fallguard/rf_v2_20261006_115336/modelo_random_forest_v2.joblib'
+    previous=tmp_path/'modelos_visionwarden/rf_v2_20261006_115336/modelo_random_forest_v2.joblib'
     previous.parent.mkdir(parents=True)
     previous.write_bytes(b'synthetic-old-model-content')
     with pytest.raises(RuntimeError,match='lista de distribución'):
@@ -90,7 +90,7 @@ def test_release_model_removes_research_metadata_and_keeps_predictions(tmp_path)
     import joblib
     import numpy as np
     import pandas as pd
-    engine=importlib.import_module('main_fallguard_v2_multipersona_visual')
+    engine=importlib.import_module('motor_visionwarden')
     source=engine.CLASSIFIER_PATH
     before=helpers.digest(source)
     original=joblib.load(source)

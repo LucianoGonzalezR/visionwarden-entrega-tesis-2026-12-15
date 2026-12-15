@@ -7,9 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import procesar_dataset_real_v3 as prep
-
-
+from investigacion import procesar_dataset_v3 as prep
 def make_session(root, split='train', name='session_example', labels=('BED_LIE_DOWN_NORMAL',), participant='p01'):
     folder = root/split/name
     folder.mkdir(parents=True)
@@ -73,7 +71,7 @@ def test_any_number_of_falls_requires_exact_annotations(tmp_path):
 
 
 def test_v3_video_provenance_is_checked_before_pose_processing(tmp_path):
-    import anotar_caidas_reales_v3 as annotator
+    from investigacion import anotar_caidas_v3 as annotator
     session=make_session(tmp_path/'inputs',labels=('FALL_SIMULATED',))
     config=session/'session_config.json'
     config.write_text(json.dumps({'dataset_version':'v3','mode':'train','participant_id':'p01'}),encoding='utf-8')

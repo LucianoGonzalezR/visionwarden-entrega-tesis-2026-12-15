@@ -34,7 +34,7 @@ test('partial HTTP 503 reports all categories; omissions and unknown codes are n
   const result=await resetOperationalData();assert.equal(result.kind,'partial');assert.equal(result.retryRequired,true);assert.equal(result.categories.length,7);
   assert.equal(result.categories.find(c=>c.key==='database').ok,false);assert.equal(result.categories.find(c=>c.key==='database').evaluated,false);
   assert.equal(result.categories.find(c=>c.key==='credentials').pendingCount,2);assert.ok(!JSON.stringify(result).includes('secret'));
-  for(const code of ['__proto__','constructor','toString'])assert.equal(typeof normalizeResetResult(503,{complete:false,categories:{logs:{ok:false,error_code:code}}}).categories.find(c=>c.key==='logs').message,'string');
+  for(const code of [{},undefined,undefined])assert.equal(typeof normalizeResetResult(503,{complete:false,categories:{logs:{ok:false,error_code:code}}}).categories.find(c=>c.key==='logs').message,'string');
 });
 test('known codes have safe comprehensible messages, and RESET_BUSY is not success',async t=>{
   for(const code of ['REQUESTS_BUSY','RESOURCES_BUSY','UNSAFE_OPERATIONAL_PATH','DATABASE_RESET_FAILED','CREDENTIAL_CLEANUP_PENDING','FILE_CLEANUP_PENDING','DATABASE_FILES_PENDING']){

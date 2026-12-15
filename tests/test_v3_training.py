@@ -7,9 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import entrenar_modelo_fallguard_v3 as training
-
-
+from investigacion import entrenar_modelo_visionwarden_v3 as training
 class SpyModel:
     fits=[]
     predictions=[]

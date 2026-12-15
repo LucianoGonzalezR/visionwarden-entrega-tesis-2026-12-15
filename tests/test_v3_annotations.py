@@ -5,10 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import anotar_caidas_reales_v3 as annotation
-import procesar_dataset_real_v3 as processing
-
-
+from investigacion import anotar_caidas_v3 as annotation
+from investigacion import procesar_dataset_v3 as processing
 def make_session(root, labels=('FALL_SIMULATED',), split='train'):
     session = root/split/'session_example'
     session.mkdir(parents=True)

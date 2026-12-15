@@ -53,7 +53,7 @@ def test_open_rtsp_without_optional_logging_api(monkeypatch):
 def test_preview_independent_from_ai(tmp_path, monkeypatch):
     capture.capture_service.stop()
     monkeypatch.setattr(db, 'DB_FILE', tmp_path/'visionwarden.sqlite3')
-    monkeypatch.setenv('FALLGUARD_RTSP_URL', 'rtsp://fake.invalid/stream')
+    monkeypatch.setenv('VISIONWARDEN_RTSP_URL', 'rtsp://fake.invalid/stream')
     monkeypatch.setattr(capture, 'open_rtsp', lambda url: FakeRTSP())
     with TestClient(app) as client:
         deadline = time.monotonic() + 2
@@ -82,7 +82,7 @@ def test_preview_independent_from_ai(tmp_path, monkeypatch):
 def test_test_connection_other_camera(tmp_path, monkeypatch):
     capture.capture_service.stop()
     monkeypatch.setattr(db, 'DB_FILE', tmp_path/'visionwarden.sqlite3')
-    monkeypatch.setenv('FALLGUARD_RTSP_URL', '')
+    monkeypatch.setenv('VISIONWARDEN_RTSP_URL', '')
     monkeypatch.setattr(capture, 'open_rtsp', lambda url: FakeRTSP())
     from backend.rtsp_probe import probe
     monkeypatch.setattr(capture, 'probe_url', lambda url, camera_id=None: dict(
@@ -109,7 +109,7 @@ def test_stop_monitoring_does_not_stop_preview(tmp_path, monkeypatch):
 
     capture.capture_service.stop()
     monkeypatch.setattr(db, 'DB_FILE', tmp_path/'visionwarden.sqlite3')
-    monkeypatch.setenv('FALLGUARD_RTSP_URL', 'rtsp://fake.invalid/stream')
+    monkeypatch.setenv('VISIONWARDEN_RTSP_URL', 'rtsp://fake.invalid/stream')
     monkeypatch.setattr(capture, 'open_rtsp', lambda url: FakeRTSP())
 
     def fake_ai_loop(self):
